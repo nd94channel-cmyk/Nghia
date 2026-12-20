@@ -21,3 +21,5 @@ Mở link bằng Safari, bấm nút Chia sẻ, chọn **Thêm vào Màn hình ch
 - iPhone (Safari 14.3+) xuất MP4 H.264; Chrome/Edge xuất MP4 hoặc WebM tùy phiên bản.
 - Dự án chưa tự lưu: tải lại trang là mất timeline, xuất xong nhớ lưu file.
 - Deploy: workflow `.github/workflows/dung-video-pages.yml` đẩy thư mục này lên GitHub Pages khi merge vào `main`.
+
+Link: https://nd94channel-cmyk.github.io/Nghia/
