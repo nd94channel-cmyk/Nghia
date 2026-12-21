@@ -211,6 +211,7 @@ function route(){const h=location.hash.slice(1)||'home';const[v,arg]=h.split('/'
 function render(){const V={home:vHome,setup:vSetup,fx:vFx,social:vSocial,analyze:vAnalyze,report:vReport,integ:vInteg,mktpl:vMktpl,branch:vBranch,sched:vSched}[ST.view]||vHome;$('#view').innerHTML=V();paintIcons($('#view'));afterRender()}
 function afterRender(){
  const dz=$('#drop');if(dz){['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',ev=>{const f=ev.dataTransfer.files;if(ST.view==='mktpl')mkFile(f[0]);else addVideos(f,ST.mode==='short')})}
+ document.querySelectorAll('.sq').forEach(x=>{x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();slotSave(x)}};x.onchange=()=>slotSave(x)});
  const pr=$('#prompt');if(pr)pr.oninput=()=>ST.prompt=pr.value;
  const tq=$('#tplQ');if(tq)tq.oninput=()=>{ST.q=tq.value;$('#tgrid').innerHTML=tplCards()};
  const trs=$('#trans');if(trs)trs.oninput=()=>ST.set.transcript=trs.value;
@@ -452,7 +453,7 @@ function planCaption(r,br){const pron=br&&br.pron||'mọi người',P=pron[0].to
  const body={sale:'Số lượng có hạn, ưu đãi áp dụng trong hôm nay.',product:'Chất vải mềm, form chuẩn, lên dáng gọn.',guide:'Lưu lại để dùng khi cần nha.',review:'Ưu điểm, nhược điểm đều có trong video.',vlog:'Những khoảnh khắc nhỏ mà vui.',talk:'Chia sẻ thật từ kinh nghiệm của mình.'}[r.purpose]||'';
  const cta=br&&br.ctas.length?br.ctas[r.seed%br.ctas.length]:'Theo dõi để xem video tiếp theo';
  const tags=[...new Set([...(br?br.tags:[]),...(HT[br&&br.industry]||[])])].filter(x=>!BAD_TAGS.has(x)).slice(0,4);
- const sp=br&&ST.styles.find(s=>br.styleIds.includes(s.id));const cta2=sp&&sp.ctaText||cta,tg2=sp&&sp.tagMax!=null?tags.slice(0,sp.tagMax):tags;
+ const sp=mergeStyles(stylesFor(br,null));const cta2=sp&&sp.ctaText||cta,tg2=sp&&sp.tagMax!=null?tags.slice(0,sp.tagMax):tags;
  let t=`${open}\n${body}\n${cta2}\n${tg2.join(' ')}`;if(sp&&sp.emoji===0)t=t.replace(EMO,'');if(sp&&sp.tone==='Sang trọng')t=t.replace(/!+/g,'.');for(const w of[...(br?br.banned:[]),...(sp&&sp.avoid||[])])if(w)t=t.split(w).join('');return autoFix(t,'facebook')}
 function aiPlan(days=7){const br=curBranch();const base=new Date();base.setHours(0,0,0,0);base.setDate(base.getDate()+1);
  const prods=br&&br.products.length?br.products:[br&&br.industry==='mebe'?'đồ bé':'áo sơ mi','chân váy','đầm'];const mix=br&&['vlog','canhan'].includes(br.industry)?PLAN_MIX_VLOG:PLAN_MIX;const hours=['11:30','20:00','19:30','12:00','20:30','09:00','21:00'];
@@ -645,13 +646,62 @@ function buildStyle(o,old){const base=o.text&&o.text.trim().length>=30?learnStyl
  const nr=notesRules(o.note);if(nr.emoji!==undefined)s.emoji=nr.emoji;if(nr.tagMax!==undefined)s.tagMax=nr.tagMax;if(nr.avgLen)s.avgLen=nr.avgLen;if(nr.pron)s.pron=[nr.pron,...s.pron];if(nr.cta)s.ctaText=nr.cta;s.avoid=nr.avoid||[];s.rules=nr;
  if(o.tone==='Năng động'&&s.emoji<2&&!o.emo)s.emoji=2;if(o.tone==='Sang trọng'&&!o.emo)s.emoji=Math.min(s.emoji,1);
  return s}
-function soStyle(){return`<div class="card"><div class="row" style="margin-bottom:8px"><h3 class="h3" style="margin:0">Kênh mẫu để học cách viết</h3><span class="sp"></span><button class="btn pri" data-act="st-add">+ Thêm kênh mẫu</button></div>
- <p class="note" style="margin-top:0">Chọn nền tảng, kiểu nội dung, giọng văn, độ dài, emoji, hashtag và ghi chú cho AI. Caption mẫu không bắt buộc: có thì AI học thêm cách mở đầu, câu kêu gọi, hashtag thật của kênh.</p>
- <div class="list">${ST.styles.map(s=>{const o=s.opt||{};return`<div class="li" style="align-items:flex-start"><div class="av">${esc(s.name.replace('@','')[0]||'?').toUpperCase()}</div><div class="tx"><b>${esc(s.name)}</b>
-  <div class="tgs">${[o.platform&&PLAT[o.platform]?PLAT[o.platform][0]:'',o.tone,...(o.ctypes||[]),o.len?'Caption '+o.len.toLowerCase():'',o.emo?'Emoji: '+o.emo.toLowerCase():'',s.branch?(ST.branches.find(b=>b.id===s.branch)||{}).name:''].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('')}</div>
-  <span>${s.n?s.n+' caption mẫu · ':'Chưa có caption mẫu · '}~${s.avgLen} ký tự · ${s.emoji} emoji/bài · tối đa ${s.tagMax??Math.round(s.hashtags)} hashtag${s.pron[0]?' · xưng "'+esc(s.pron[0])+'"':''}</span>
-  ${s.note?`<div class="note">📝 ${esc(s.note)}</div>`:''}${s.topTags.length?`<div class="note">Hashtag: ${esc(s.topTags.slice(0,8).join(' '))}</div>`:''}</div>
-  <div class="pla" style="flex-direction:column"><button class="btn sm ghost" data-act="st-edit" data-id="${s.id}">Sửa</button><button class="btn sm ghost red" data-act="st-del" data-id="${s.id}">Xoá</button></div></div>`}).join('')||'<div class="hint">Chưa có kênh mẫu. Bấm "+ Thêm kênh mẫu".</div>'}</div></div>
+/* ---------- 30+ ô kênh mẫu, dán danh sách, tổng hợp phong cách chung ---------- */
+const SLOT_MIN=30;
+function platOf(v){v=String(v||'').toLowerCase();return /tiktok\.com/.test(v)?'tiktok':/facebook\.com|fb\.com|fb\.watch/.test(v)?'facebook':/instagram\.com/.test(v)?'instagram':/youtube\.com|youtu\.be/.test(v)?'youtube':/shopee\./.test(v)?'shopee':''}
+function chName(v){v=String(v||'').trim();if(!/^https?:\/\//i.test(v)&&!/\.(com|vn|be)\//i.test(v))return v;
+ try{const u=new URL(/^https?:/i.test(v)?v:'https://'+v),seg=u.pathname.split('/').filter(Boolean);const at=seg.find(s=>s.startsWith('@'));
+  if(at)return at;const s=seg.filter(x=>!['profile.php','channel','c','user','shop','reel','reels','p','watch'].includes(x))[0];return s?'@'+decodeURIComponent(s):u.searchParams.get('id')||u.hostname}catch(e){return v}}
+function quickStyle(v,pl,branch){v=String(v||'').trim();if(!v)return null;const isL=/^https?:\/\/|\.(com|vn|be)\//i.test(v);
+ const o={name:chName(v),link:isL?(/^https?:/i.test(v)?v:'https://'+v):'',platform:pl||platOf(v)||'tiktok',industry:'thoitrang',branch:branch||'',pron:'',ctypes:[],tone:'',len:'',emo:'',tagn:'',tags:'',cta:'',note:'',text:''};return buildStyle(o)}
+function isQuick(s){const o=s.opt;if(!o)return false;return!(s.n||o.len||o.emo||o.tagn||o.tone||o.note||o.cta||String(o.tags||'').trim()||o.pron||(o.ctypes||[]).length)}
+function stylesFor(br,pl){let L=ST.styles.filter(s=>br?(br.styleIds.includes(s.id)||s.branch===br.id||!s.branch):true);
+ if(br&&!L.length)L=ST.styles.slice();const P=pl?L.filter(s=>!s.platform||s.platform===pl):L;return P.length?P:L}
+function mergeStyles(list){list=(list||[]).filter(Boolean);if(!list.length)return null;
+ const full=list.filter(s=>!isQuick(s));if(!full.length)return null;if(full.length===1)return Object.assign({mixed:list.length,learned:1},full[0]);
+ const med=a=>{a=a.filter(x=>x!=null&&!isNaN(x)).sort((x,y)=>x-y);return a.length?a[Math.floor((a.length-1)/2)]:null};
+ const cnt=arr=>{const o={};arr.forEach(x=>{if(x)o[x]=(o[x]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+ const L=full,tm=med(L.filter(s=>s.tagMax!=null).map(s=>s.tagMax));
+ return{id:'mix',name:`Phong cách chung (${L.length} kênh)`,mixed:list.length,learned:L.length,n:L.reduce((a,s)=>a+(s.n||0),0),
+  avgLen:Math.round(med(L.map(s=>s.avgLen))||180),emoji:med(L.map(s=>s.emoji))??2,tagMax:tm==null?undefined:tm,hashtags:med(L.map(s=>s.hashtags))||4,
+  topEmo:cnt(L.flatMap(s=>s.topEmo||[])).slice(0,6),topTags:cnt(L.flatMap(s=>s.topTags||[])).filter(t=>!BAD_TAGS.has(t)).slice(0,12),
+  opens:cnt(L.flatMap(s=>s.opens||[])).slice(0,6),ctas:cnt(L.flatMap(s=>s.ctas||[])).slice(0,4),pron:cnt(L.map(s=>(s.pron||[])[0])),
+  ctaText:cnt(L.map(s=>s.ctaText))[0]||'',tone:cnt(L.map(s=>s.tone))[0]||'',ctypes:cnt(L.flatMap(s=>s.ctypes||[])).slice(0,4),
+  avoid:[...new Set(L.flatMap(s=>s.avoid||[]))],platform:cnt(L.map(s=>s.platform))[0]||''}}
+function mixCard(){const br=curBranch(),all=stylesFor(br,null),m=mergeStyles(all);const q=all.filter(isQuick).length;
+ return`<div class="card mixc"><div class="row" style="margin-bottom:6px"><h3 class="h3" style="margin:0">✦ Phong cách chung AI tổng hợp</h3><span class="sp"></span><span class="note">${br?'Nhánh '+esc(br.name):'Mọi nhánh'}</span></div>
+ ${m?`<div class="tgs">${[m.learned+' kênh đã học',m.pron[0]?'Xưng "'+m.pron[0]+'"':'',m.tone,'Caption ~'+m.avgLen+' ký tự',m.emoji===0?'Không emoji':Math.round(m.emoji)+' emoji/bài',m.tagMax===0?'Không hashtag':'Tối đa '+(m.tagMax??Math.round(m.hashtags))+' hashtag',...m.ctypes].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('')}</div>
+ ${m.ctaText?`<div class="note">Câu kêu gọi: ${esc(m.ctaText)}</div>`:''}${m.topTags.length?`<div class="note">Hashtag chung: ${esc(m.topTags.slice(0,8).join(' '))}</div>`:''}${m.avoid.length?`<div class="note">Tránh: ${esc(m.avoid.join(', '))}</div>`:''}
+ <p class="note" style="margin-bottom:0">AI dùng phong cách này khi soạn caption và bài trong Kế hoạch nội dung. Kênh nào có nền tảng trùng với kênh đăng sẽ được ưu tiên.</p>`
+ :`<p class="note" style="margin:0">Chưa đủ dữ liệu. Thêm tên/link kênh vào bảng rồi bấm "Chi tiết" để chọn giọng văn, độ dài, emoji… hoặc dán caption mẫu.</p>`}
+ ${q?`<p class="note" style="margin-bottom:0;color:#c2266f">${q} kênh mới chỉ có tên/link nên AI chưa học được gì từ các kênh này (em không mở được trang TikTok/Facebook để đọc). Bấm "Chi tiết" ở từng kênh để chọn mục hoặc dán caption.</p>`:''}</div>`}
+function slotRows(){const n=Math.max(SLOT_MIN,ST.styles.length+(ST.slotExtra||0)+(ST.styles.length>=SLOT_MIN?3:0));const rows=[];
+ const brOpt=cur=>`<option value="">Mọi nhánh</option>${ST.branches.map(b=>`<option value="${b.id}" ${cur===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}`;
+ for(let i=0;i<n;i++){const s=ST.styles[i];
+  if(s){const o=s.opt||{},q=isQuick(s),b=ST.branches.find(x=>x.id===s.branch);rows.push(`<div class="srow ${q?'q':'ok'}"><span class="sn">${i+1}</span><div class="stx"><b>${esc(s.name)}</b>${s.link?`<a href="${esc(s.link)}" target="_blank" rel="noopener" class="note">${esc(s.link.replace(/^https?:\/\/(www\.)?/,'').slice(0,38))}</a>`:''}
+   <div class="tgs">${[PLAT[s.platform]?PLAT[s.platform][0]:'',b?b.name:'Mọi nhánh',o.tone,...(o.ctypes||[]).slice(0,2),s.n?s.n+' caption':''].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('')}${q?'<i class="warn">Chưa học</i>':'<i class="okk">Đã học</i>'}</div></div>
+   <div class="sbt"><button class="btn sm ${q?'pri':'ghost'}" data-act="st-edit" data-id="${s.id}">Chi tiết</button><button class="btn sm ghost red" data-act="st-del" data-id="${s.id}" title="Xoá">✕</button></div></div>`)}
+  else rows.push(`<div class="srow empty"><span class="sn">${i+1}</span><input class="in sq" data-slot="${i}" placeholder="@tên kênh hoặc dán link kênh" enterkeyhint="next"><select class="in sqp" data-slot="${i}"><option value="">Tự nhận</option>${Object.entries(PLAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select><select class="in sqb" data-slot="${i}">${brOpt(ST.branch||'')}</select></div>`)}
+ return rows.join('')}
+function soStyleList(){const done=ST.styles.filter(s=>!isQuick(s)).length;
+ return`<div class="card"><div class="row" style="margin-bottom:8px;flex-wrap:wrap;gap:8px"><h3 class="h3" style="margin:0">Kênh mẫu để học cách viết</h3><span class="pill">${ST.styles.length} kênh · ${done} đã học</span><span class="sp"></span>
+  <button class="btn ghost" data-act="st-paste">Dán danh sách kênh</button><button class="btn ghost" data-act="st-more">+ Thêm 10 ô</button><button class="btn pri" data-act="st-add">+ Thêm kênh (đầy đủ)</button></div>
+ <p class="note" style="margin-top:0">Có sẵn ${SLOT_MIN} ô, thêm bao nhiêu kênh cũng được. Gõ tên hoặc dán link rồi bấm Enter là lưu. Bấm "Chi tiết" để chọn nền tảng, kiểu nội dung, giọng văn, độ dài, emoji, hashtag, ghi chú. Caption mẫu không bắt buộc.</p>
+ <div class="slots">${slotRows()}</div></div>`}
+function pasteForm(){const m=modal(`<h2>Dán danh sách kênh mẫu</h2><p class="note">Mỗi dòng một kênh: link hoặc @tên. Em tự nhận nền tảng theo link, bỏ qua kênh trùng.</p>
+ <textarea class="in" id="pL" rows="10" placeholder="https://www.tiktok.com/@kenh1&#10;https://www.facebook.com/kenh2&#10;@kenh3"></textarea>
+ <div class="fgrid"><label class="fl"><span>Nền tảng (khi link không rõ)</span><select class="in" id="pP">${Object.entries(PLAT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select></label>
+ <label class="fl"><span>Dùng cho nhánh</span><select class="in" id="pB"><option value="">Mọi nhánh</option>${ST.branches.map(b=>`<option value="${b.id}" ${ST.branch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label></div>
+ <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" data-act="close">Huỷ</button><button class="btn pri" id="pGo">Thêm vào bảng</button></div>`,'wide');
+ $('#pGo').onclick=async()=>{const lines=$('#pL').value.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);let added=0,dup=0;
+  for(const l of lines){const pl=platOf(l)||$('#pP').value,s=quickStyle(l,pl,$('#pB').value);if(!s)continue;
+   if(ST.styles.some(x=>(s.link&&x.link===s.link)||x.name.toLowerCase()===s.name.toLowerCase())){dup++;continue}ST.styles.push(s);added++;await linkStyleBranch(s)}
+  await KV.set('styles',ST.styles);closeModal();render();toast(`Đã thêm ${added} kênh${dup?', bỏ '+dup+' kênh trùng':''}. Bấm "Chi tiết" để AI học từng kênh.`)}}
+async function linkStyleBranch(s){if(!s.branch)return;const b=ST.branches.find(x=>x.id===s.branch);if(b&&!b.styleIds.includes(s.id)){b.styleIds.push(s.id);await saveBranches()}}
+async function slotSave(inp){const i=inp.dataset.slot,v=inp.value.trim();if(!v)return;const pl=$(`.sqp[data-slot="${i}"]`).value,br=$(`.sqb[data-slot="${i}"]`).value;const s=quickStyle(v,pl,br);
+ if(ST.styles.some(x=>(s.link&&x.link===s.link)||x.name.toLowerCase()===s.name.toLowerCase())){inp.value='';return toast('Kênh này đã có trong bảng')}
+ ST.styles.push(s);await linkStyleBranch(s);await KV.set('styles',ST.styles);const y=window.scrollY;render();window.scrollTo(0,y);const nx=$('.sq');if(nx)nx.focus({preventScroll:true})}
+function soStyle(){return`${mixCard()}${soStyleList()}
  <div class="card" style="margin-top:14px"><div class="row" style="margin-bottom:8px"><h3 class="h3" style="margin:0">Ảnh và video để học phong cách dựng</h3><span class="sp"></span><button class="btn pri" data-act="ref-add">+ Thêm ảnh / video mẫu</button></div>
  <p class="note" style="margin-top:0">Tải ảnh chụp màn hình hoặc video mẫu anh thích, chọn kiểu dựng và ghi chú. AI đo màu chủ đạo, độ sáng, nhịp chuyển cảnh rồi tạo mẫu dựng riêng. Khi anh bấm "AI dựng ngay" ở nhánh đó, AI dùng mẫu này.</p>
  <div class="rgrid">${ST.refs.map(r=>{const t=allTpl().find(x=>x.id===r.tplId),b=ST.branches.find(x=>x.id===r.branch);return`<div class="rc"><div class="rth">${r.files.slice(0,3).map(f=>`<span style="background-image:url(${f.thumb||''})">${f.type==='video'?'▶':''}</span>`).join('')}${r.files.length>3?`<span class="more">+${r.files.length-3}</span>`:''}</div>
@@ -677,7 +727,7 @@ function styleForm(old){const o=old&&old.opt||{platform:'tiktok',industry:'thoit
  $('#sCl').onclick=()=>copy(`Mở kênh ${$('#sL').value.trim()||'(dán link kênh)'} và copy nguyên văn caption (gồm emoji, hashtag) của 15 video/bài gần nhất. Mỗi caption cách nhau một dòng trống, không thêm bình luận.`);
  $('#sGo').onclick=async()=>{const nm=$('#sN').value.trim()||$('#sL').value.trim();if(!nm)return toast('Nhập tên hoặc link kênh');
   const opt={name:nm,link:$('#sL').value.trim(),platform:$('#sP').value,industry:$('#sI').value,branch:$('#sB').value,pron:$('#sX').value.trim(),ctypes:chipVal(m,'ct'),tone:chipVal(m,'tone'),len:chipVal(m,'len'),emo:chipVal(m,'emo'),tagn:chipVal(m,'tagn'),tags:$('#sTg').value,cta:$('#sC').value.trim(),note:$('#sNt').value.trim(),text:$('#sT').value};
-  const s=buildStyle(opt,old);const i=ST.styles.findIndex(x=>x.id===s.id);if(i>=0)ST.styles[i]=s;else ST.styles.unshift(s);
+  const s=buildStyle(opt,old);const i=ST.styles.findIndex(x=>x.id===s.id);if(i>=0)ST.styles[i]=s;else ST.styles.push(s);
   if(s.branch){const b=ST.branches.find(x=>x.id===s.branch);if(b&&!b.styleIds.includes(s.id)){b.styleIds.push(s.id);await saveBranches()}}
   await KV.set('styles',ST.styles);closeModal();render();toast(old?'Đã lưu kênh mẫu':`Đã học phong cách ${nm}${s.n?' từ '+s.n+' caption':''}`)}}
 async function analyzeFile(f,isImg){const c=document.createElement('canvas');c.width=48;c.height=64;const x=c.getContext('2d',{willReadFrequently:true});let bright=0,frames=0,prev=null,cuts=0,D=1;const hues=new Array(12).fill(0),hs=new Array(12).fill(0);
@@ -768,7 +818,7 @@ function genCaption(pr,ch,seed=0){const tp=T(pr.tpl||'talk-neon'),items=pr.items
  const subs=items.filter(t=>t.kind==='sub'||(!t.kind&&t.y>.7)).map(t=>t.text).join(' ');
  const sents=subs.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>12&&!s.toLowerCase().startsWith(String(hook).toLowerCase())).slice(0,3);
  const cta=(items.find(t=>t.y>.55&&t.y<.65&&t.bg)||{}).text||tp.cta;
- const br=ST.branches.find(b=>b.id===pr.branch)||null;const sp=ST.styles.find(s=>s.id===ch.styleId)||(br&&ST.styles.find(s=>br.styleIds.includes(s.id)&&(!s.platform||s.platform===ch.platform)))||(br&&ST.styles.find(s=>br.styleIds.includes(s.id)))||null,pl=ch.platform,mx=Math.min(TAGMAX[pl]||4,sp&&sp.tagMax!=null?sp.tagMax:99);
+ const br=ST.branches.find(b=>b.id===pr.branch)||null;const sp=ST.styles.find(s=>s.id===ch.styleId&&!isQuick(s))||mergeStyles(stylesFor(br,ch.platform)),pl=ch.platform,mx=Math.min(TAGMAX[pl]||4,sp&&sp.tagMax!=null?sp.tagMax:99);
  const emoN=sp?Math.round(sp.emoji):pl==='facebook'?2:1,emos=sp&&sp.topEmo.length?sp.topEmo:['✨','👉','💛','🌿'];const E=i=>emoN>i?' '+pick(emos,seed+i):'';
  const pron=sp&&sp.pron[0]||br&&br.pron||'';const open=sp&&sp.opens.length&&seed%3!==2?sp.opens[seed%sp.opens.length]:'';
  let ctaT=br&&br.ctas.length&&!(items.find(t=>t.y>.55&&t.y<.65&&t.bg))?br.ctas[seed%br.ctas.length]:cta;if(sp&&sp.ctas.length&&!(br&&br.ctas.length)){const c=sp.ctas[seed%sp.ctas.length];ctaT=/inbox|ib|nhắn/.test(c)?(pron?pron[0].toUpperCase()+pron.slice(1)+' ':'')+'inbox để được tư vấn size nhé':/giỏ|đặt|order|chốt/.test(c)?'Đặt hàng ở giỏ hàng nha':/follow|theo dõi/.test(c)?'Theo dõi để xem video tiếp theo':/lưu/.test(c)?'Lưu lại để dùng khi cần':cta}
@@ -966,7 +1016,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'sotab':ST.soTab=d.v;render();break;case'wk':ST.week=d.v==='0'?0:ST.week+ +d.v;render();break;
  case'ch-add':chForm();break;case'ch-edit':chForm(ST.channels.find(c=>c.id===d.id));break;
  case'ch-test':fbTest(ST.channels.find(c=>c.id===d.id));break;case'ch-login':chLogin(ST.channels.find(c=>c.id===d.id));break;
- case'st-add':styleForm();break;case'st-edit':styleForm(ST.styles.find(x=>x.id===d.id));break;
+ case'st-add':styleForm();break;case'st-paste':pasteForm();break;case'st-more':ST.slotExtra=(ST.slotExtra||0)+10;render();break;case'st-edit':styleForm(ST.styles.find(x=>x.id===d.id));break;
  case'ref-add':refForm();break;case'ref-edit':refForm(ST.refs.find(x=>x.id===d.id));break;
  case'ref-del':{const r=ST.refs.find(x=>x.id===d.id);if(r&&confirm('Xoá mẫu "'+r.name+'" và mẫu dựng đã học từ nó?')){for(const f of r.files)await IDB.del('blobs',f.blobId).catch(()=>{});ST.refs=ST.refs.filter(x=>x!==r);ST.custom=ST.custom.filter(t=>t.id!==r.tplId);await KV.set('refs',ST.refs);await KV.set('customTpl',ST.custom);render()}break}case'st-del':ST.styles=ST.styles.filter(s=>s.id!==d.id);await KV.set('styles',ST.styles);render();break;
  case'ch-del':if(confirm('Xoá kênh này?')){ST.channels=ST.channels.filter(c=>c.id!==d.id);await KV.set('channels',ST.channels);render()}break;
