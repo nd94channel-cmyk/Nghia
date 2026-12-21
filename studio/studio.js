@@ -62,7 +62,7 @@ const PLAT={tiktok:['TikTok','#25f4ee','https://www.tiktok.com/tiktokstudio/uplo
 /* ---------- trạng thái ---------- */
 const ST={view:'home',mode:'edit',files:[],ratio:'auto',prompt:'',tpl:'talk-neon',cat:'all',q:'',vq:'',
  set:{autoCut:true,level:'vua',subs:true,transcript:'',useBrand:true,shortLen:30,shortMax:5},
- projects:[],custom:[],styles:[],branches:[],branch:'',tplPicked:false,music:[],trend:[],plan:[],planF:'',brand:null,brands:[],channels:[],posts:[],reports:[],jobs:{},fxTab:'capcut',soTab:'plan',week:0};
+ projects:[],custom:[],styles:[],branches:[],branch:'',tplPicked:false,music:[],trend:[],plan:[],planF:'',media:[],brand:null,brands:[],channels:[],posts:[],reports:[],jobs:{},fxTab:'capcut',soTab:'plan',week:0};
 const allTpl=()=>[MINE,...ST.custom,...BUILTIN];
 const T=id=>allTpl().find(t=>t.id===id)||BUILTIN[0];
 
@@ -83,9 +83,10 @@ function probeVideo(file){return new Promise(res=>{const v=document.createElemen
  v.onseeked=()=>{try{const c=document.createElement('canvas'),k=160/Math.max(v.videoWidth,v.videoHeight||1);c.width=Math.round(v.videoWidth*k)||90;c.height=Math.round(v.videoHeight*k)||160;c.getContext('2d').drawImage(v,0,0,c.width,c.height);fin(c.toDataURL('image/jpeg',.7))}catch(e){fin('')}};
  v.onerror=()=>fin('');setTimeout(()=>fin(''),12000)})}
 async function addVideos(files,replace){
- files=[...files].filter(f=>f.type.startsWith('video')||/\.(mp4|mov|m4v|webm)$/i.test(f.name));if(!files.length)return;
+ const isImg=f=>f.type.startsWith('image')||/\.(jpe?g|png|webp|heic)$/i.test(f.name);
+ files=[...files].filter(f=>f.type.startsWith('video')||/\.(mp4|mov|m4v|webm)$/i.test(f.name)||(!replace&&isImg(f)));if(!files.length)return toast(replace?'Cắt clip ngắn cần 1 video':'Chọn video hoặc ảnh');
  if(replace)ST.files=[];
- for(const f of files){const info=await probeVideo(f);ST.files.push({file:f,name:f.name,...info})}
+ for(const f of files){const info=isImg(f)?await probeImage(f):await probeVideo(f);ST.files.push({file:f,name:f.name,...info})}
  render()}
 
 /* ---------- AI edit (xử lý ngay trên máy) ---------- */
@@ -135,9 +136,10 @@ async function aiEdit(job,onp){
  const lvl=job.level,zs=lvl==='nhieu'?[1,tp.zoom+.06,1.06,tp.zoom+.12]:[1,tp.zoom];let zi=0;
  onp(5,'Đọc video quay thô');
  for(const f of job.files){if(job.cancel)throw new Error('cancel');const blobId=f.blobId||uidS('b');if(!f.blobId){await IDB.put('blobs',{id:blobId,blob:f.file});f.blobId=blobId}
-  media.push({id:nid(),type:'video',name:f.name,blobId,dur:f.dur})}
+  media.push({id:nid(),type:f.image?'image':'video',name:f.name,blobId,dur:f.dur})}
  onp(18,'Tách âm thanh, tìm chỗ vấp và khoảng lặng');
- for(let i=0;i<job.files.length;i++){const f=job.files[i],m=media[i];let segs=job.segs?job.segs[i]:null;
+ const kb=[];for(let i=0;i<job.files.length;i++){const f=job.files[i],m=media[i];let segs=job.segs?job.segs[i]:null;
+  if(f.image){const d=f.dur||3;clips.push({id:nid(),mid:m.id,type:'image',in:0,out:d,dur:d,speed:1,filter,vol:1,fit:'cover',zoom:1});kb.push(clips.length-1);continue}
   if(!segs&&job.autoCut&&!P.noCut){try{segs=await speechSegments(f.file,f.dur,lvl)}catch(e){segs=null;job.warn='Không tách được âm thanh của video này, AI giữ nguyên đoạn quay (không cắt).'}}
   if(!segs||!segs.length)segs=[[0,f.dur||10]];
   if(P.keepIntro&&segs[0][0]>0)segs[0][0]=0;
@@ -147,13 +149,14 @@ async function aiEdit(job,onp){
   onp(18+40*(i+1)/job.files.length,'Cắt chỗ vấp, nói lặp và khoảng lặng')}
  if(job.cancel)throw new Error('cancel');
  const total=clips.reduce((a,c)=>a+(c.out-c.in),0);
+ const zooms=[];{let x=0;clips.forEach((c,i)=>{if(kb.includes(i))zooms.push({id:nid(),start:x,dur:c.out-c.in,scale:1.14,mode:zooms.length%2?'out':'slow',auto:1});x+=c.out-c.in})}
  const raw=job.files.reduce((a,f)=>a+(f.dur||0),0);
  onp(70,job.transcript&&job.subs?'Tạo phụ đề tiếng Việt khớp lời':'Áp dụng mẫu: chữ, nhãn, kêu gọi');
  await new Promise(r=>setTimeout(r,250));
  const texts=buildTexts(tp,brand,total,{pp:P,level:lvl,transcript:job.subs&&!P.noSubs?job.transcript:'',subs:job.subs&&!P.noSubs,name:job.hookName||job.name},nid);
  onp(88,'Thêm zoom cắt cảnh, bộ lọc màu theo mẫu');await new Promise(r=>setTimeout(r,250));
  const ratio=job.ratio==='auto'?((job.files[0].h||16)>(job.files[0].w||9)?'9:16':'16:9'):job.ratio;
- const p={id:job.pid,name:job.name,created:Date.now(),updated:Date.now(),status:'editing',source:'ai',tpl:tp.id,tplName:tp.n,ratio,thumb:job.files[0].thumb||'',media,clips,texts,music:[],dur:total,rawDur:raw,
+ const p={id:job.pid,name:job.name,created:Date.now(),updated:Date.now(),status:'editing',source:'ai',tpl:tp.id,tplName:tp.n,ratio,thumb:job.files[0].thumb||'',media,clips,texts,zooms,music:[],dur:total,rawDur:raw,
   branch:job.branch||'',purpose:job.purpose||'',brief:job.prompt||'',fx:{trans:tp.trans||(lvl==='nhieu'?'zoom':'none'),tdur:tp.trans==='dip'?.4:.3},
   ai:{cut:+(raw-total).toFixed(1),clips:clips.length,texts:texts.length,level:lvl,brand:!!brand,warn:job.warn||''}};
  if(job.music){const mid=nid();p.media.push({id:mid,type:'audio',name:job.music.name,blobId:job.music.blobId,dur:job.music.dur});p.music.push({id:nid(),mid,start:0,in:0,out:Math.min(job.music.dur||total,total),vol:job.subs||job.transcript?.18:.3})}
@@ -185,7 +188,7 @@ async function loadAll(){
  ST.custom=await KV.get('customTpl',[]);ST.brands=await KV.get('brands',[]);ST.brand=await KV.get('brand',null);
  ST.channels=await KV.get('channels',[]);ST.styles=await KV.get('styles',[]);ST.posts=await KV.get('posts',[]);ST.reports=await KV.get('reports',[]);
  ST.branches=await KV.get('branches',null);if(!ST.branches){ST.branches=JSON.parse(JSON.stringify(DEF_BRANCH));await KV.set('branches',ST.branches)}ST.branch=await KV.get('branchSel',ST.branches[0]?ST.branches[0].id:'');
- ST.music=await KV.get('musicLib',[]);ST.trend=await KV.get('trendSongs',[]);ST.plan=await KV.get('plan',[]);
+ ST.music=await KV.get('musicLib',[]);ST.trend=await KV.get('trendSongs',[]);ST.plan=await KV.get('plan',[]);ST.media=await KV.get('mediaLib',[]);
  ST.set=Object.assign(ST.set,await KV.get('setupPref',{}));ST.tpl=await KV.get('tplSel',ST.tpl);
  renderSide()}
 const saveKV=k=>KV.set(k,ST[{customTpl:'custom'}[k]||k]);
@@ -226,11 +229,11 @@ function tplCard(t){const b=ST.brand&&t.mine?ST.brand:null,g=b?b.grad:t.grad,f=b
  return`<div class="tc ${ST.tplPicked&&ST.tpl===t.id?'on':''}" data-act="tpl" data-id="${t.id}"><span class="bd ${t.mine||t.custom?'mine':''}">${t.custom?'CỦA TÔI':t.tier}</span><span class="ck">✓</span>
  <div class="pv" style="background:linear-gradient(160deg,${t.bg[0]},${t.bg[1]})">${inner}</div><div class="mt"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div></div>`}
 function vHome(){const s=ST.set,short=ST.mode==='short';
- const files=ST.files.length?`<div class="files" style="margin-bottom:10px">${ST.files.map((f,i)=>`<div class="fi"><div class="th" style="background-image:url(${f.thumb})"></div><div><b>${esc(f.name)}</b><span>${fmtT(f.dur)} · ${f.w}×${f.h}</span></div><button class="ib" data-act="file-del" data-i="${i}">✕</button></div>`).join('')}<button class="chip" data-act="pick">+ Thêm</button></div>`:'';
+ const files=ST.files.length?`<div class="files" style="margin-bottom:10px">${ST.files.map((f,i)=>`<div class="fi"><div class="th" style="background-image:url(${f.thumb})"></div><div><b>${esc(f.name)}</b><span>${f.image?'Ảnh · '+f.dur+'s':fmtT(f.dur)} · ${f.w}×${f.h}</span></div><button class="ib" data-act="file-del" data-i="${i}">✕</button></div>`).join('')}<button class="chip" data-act="pick">+ Thêm</button></div>`:'';
  return`<div class="hrow"><div><h1 class="t">Chào mừng đến Studio ND94</h1><p class="s">${short?'Thả 1 video dài (livestream, podcast, quay review) — AI tự cắt thành nhiều clip ngắn có chữ theo mẫu.':'Thêm video, viết mục đích, AI tự dựng xong. Chỉnh tay chỉ khi anh cần.'}</p></div>
  <div class="seg"><button class="${short?'':'on'}" data-act="mode" data-m="edit">${ic('spark',15)} Edit video</button><button class="${short?'on':''}" data-act="mode" data-m="short">${ic('cut',15)} Cắt clip ngắn</button></div></div>
  <div class="card">${brChips()}${files}
-  ${ST.files.length?'':`<div class="drop" id="drop" data-act="pick"><div><div class="pl">+</div><b>${short?'Thêm video dài':'Thêm video'}</b><small>Kéo thả video quay thô vào đây, hoặc bấm để chọn (mp4, mov…)</small></div></div>`}
+  ${ST.files.length?'':`<div class="drop" id="drop" data-act="pick"><div><div class="pl">+</div><b>${short?'Thêm video dài':'Thêm video'}</b><small>Kéo thả video và ảnh vào đây, hoặc bấm để chọn (mp4, mov, jpg, png…)</small></div></div>`}
   <div class="row" style="margin:12px 2px 4px"><span class="lbl">Khung edit</span><div class="chips">${[['auto','Tự nhận theo video'],['9:16','▯ 9:16 dọc'],['16:9','▭ 16:9 ngang']].map(([k,l])=>`<button class="chip ${ST.ratio===k?'on':''}" data-act="ratio" data-r="${k}">${l}</button>`).join('')}</div></div>
   ${short?`<div class="row" style="margin:10px 2px"><span class="lbl">Mỗi clip</span><div class="chips">${[15,30,45,60].map(v=>`<button class="chip ${s.shortLen===v?'on':''}" data-act="slen" data-v="${v}">${v}s</button>`).join('')}</div><span class="lbl" style="margin-left:8px">Tối đa</span><div class="chips">${[3,5,8].map(v=>`<button class="chip ${s.shortMax===v?'on':''}" data-act="smax" data-v="${v}">${v} clip</button>`).join('')}</div></div>`:
   `<textarea class="ta" id="prompt" placeholder="Video này để làm gì? Viết tự nhiên, AI tự hiểu. Ví dụ: Giới thiệu mẫu sơ mi lụa mới về, giảm 30% cho 50 đơn đầu, kêu gọi inbox chọn size">${esc(ST.prompt)}</textarea>
@@ -309,6 +312,7 @@ function pickTpl(sb,br){if(br&&br.tpl&&allTpl().some(t=>t.id===br.tpl))return br
  if(sb.tplHint){const h=sb.tplHint.find(id=>{const tp=pool.find(t=>t.id===id);return tp&&(!ind||tp.cats.includes(ind)||sb.purpose==='sale'||sb.purpose==='vlog')});if(h)return h}
  const byInd=pool.find(t=>ind&&t.cats.includes(ind));return byInd?byInd.id:'talk-neon'}
 function aiReport(job,p,tp,brand,texts,total,raw){const done=[],tips=[],subs=texts.filter(t=>t.kind==='sub').length,kw=texts.filter(t=>t.size>=100).length,cut=raw-total;
+ const ni=p.clips.filter(c=>c.type==='image').length;if(ni)done.push(`Dựng ${ni} ảnh thành cảnh ${(p.clips.find(c=>c.type==='image').dur)}s, zoom chậm vào/ra kiểu Ken Burns`);
  done.push(cut>.3?`Cắt bỏ ${cut.toFixed(1).replace('.',',')}s khoảng lặng, chỗ vấp → còn ${fmtT(total)}`:'Kiểm tra khoảng lặng: video gọn sẵn, giữ nguyên');
  done.push(`Chọn mẫu "${tp.n}"${job.purpose?' theo mục đích '+job.purpose.toLowerCase():''}${job.branchName?' · nhánh '+job.branchName:''}`);
  const hook=texts.find(t=>t.kind==='text'&&t.y<.25&&t.size>60);if(hook)done.push(`Tiêu đề mở đầu: "${hook.text}"`);
@@ -442,8 +446,8 @@ function fxCapcut(){const cc=BUILTIN.filter(t=>t.cats.includes('capcut'));return
 const PST={draft:['Nháp','var(--mut)'],review:['Chờ duyệt','var(--org)'],ok:['Đã duyệt','var(--grn)'],posted:['Đã đăng','var(--blu)'],skip:['Bỏ','var(--red)']};
 const PLAN_MIX=[['product','Giới thiệu {p} mới về'],['guide','3 cách phối {p} đi làm'],['sale','{p} ưu đãi cuối tuần'],['review','Review thật {p} sau 1 tuần mặc'],['product','Lên đồ cùng {p}'],['guide','Chọn size {p} chuẩn dáng'],['sale','Chốt đơn {p} trước 20h']];
 const PLAN_MIX_VLOG=[['vlog','Một ngày cuối tuần của nhà mình'],['vlog','Cả nhà đi chơi Noel'],['talk','Chuyện bán hàng online của ba']];
-function planCaption(r,br){const pron=br&&br.pron||'mọi người',P=pron[0].toUpperCase()+pron.slice(1),topic=r.topic;
- const open={sale:`${P} ơi, ${topic.toLowerCase()} ✨`,product:`${topic} 💕`,guide:`${topic} nè ${pron} 👇`,review:`${topic}: nói thật hết nha`,vlog:`${topic} 🎄`,talk:`${topic}`}[r.purpose]||topic;
+function planCaption(r,br){const pron=br&&br.pron||'mọi người',P=pron[0].toUpperCase()+pron.slice(1),topic=r.topic,lc=topic[0].toLowerCase()+topic.slice(1);
+ const open={sale:`${P} ơi, ${lc} ✨`,product:`${topic} 💕`,guide:`${topic} nè ${pron} 👇`,review:`${topic}: nói thật hết nha`,vlog:`${topic} 🎄`,talk:`${topic}`}[r.purpose]||topic;
  const body={sale:'Số lượng có hạn, ưu đãi áp dụng trong hôm nay.',product:'Chất vải mềm, form chuẩn, lên dáng gọn.',guide:'Lưu lại để dùng khi cần nha.',review:'Ưu điểm, nhược điểm đều có trong video.',vlog:'Những khoảnh khắc nhỏ mà vui.',talk:'Chia sẻ thật từ kinh nghiệm của mình.'}[r.purpose]||'';
  const cta=br&&br.ctas.length?br.ctas[r.seed%br.ctas.length]:'Theo dõi để xem video tiếp theo';
  const tags=[...new Set([...(br?br.tags:[]),...(HT[br&&br.industry]||[])])].filter(x=>!BAD_TAGS.has(x)).slice(0,4);
@@ -454,26 +458,56 @@ function aiPlan(days=7){const br=curBranch();const base=new Date();base.setHours
   const r={id:uidS('pl'),date:d.toISOString().slice(0,10),time:hours[i%hours.length],branch:br?br.id:'',ch:br?br.channelIds.slice():[],purpose:pu,topic:tp.replace('{p}',p.toLowerCase()).replace(/^./,c=>c.toUpperCase()),status:'review',seed:i,music:'',pid:''};
   const tr=ST.trend.find(t=>!t.mood||(MOOD_OF[pu]||[]).includes(t.mood));if(tr)r.music=tr.name;r.caption=planCaption(r,br);rows.push(r)}
  ST.plan.push(...rows);KV.set('plan',ST.plan);ST.soTab='plan';render();toast(`AI đã soạn ${days} bài cho nhánh ${br?br.name:''}, chờ anh duyệt`)}
-function soPlan(){const L=ST.plan.filter(r=>!ST.planF||r.status===ST.planF).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));const br=curBranch();
+function mediaOf(r){return(r.media||[]).map(x=>x.kind==='project'?(p=>p&&{...x,name:p.name,thumb:p.thumb,type:'video',ready:!!p.outBlobId,pid:p.id})(P_(x.id)):(m=>m&&{...x,name:m.name,thumb:m.thumb,type:m.type,ready:true,blobId:m.blobId})(ST.media.find(m=>m.id===x.id))).filter(Boolean)}
+function soPlan(){const L=ST.plan.filter(r=>!ST.planF||r.status===ST.planF).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  return`<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><div class="chips">${[['','Tất cả'],...Object.entries(PST).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${(ST.planF||'')===k?'on':''}" data-act="pl-f" data-v="${k}">${l} ${k?'('+ST.plan.filter(r=>r.status===k).length+')':''}</button>`).join('')}</div><span class="sp"></span>
- <button class="btn ghost" data-act="pl-csv">Xuất Excel (CSV)</button><button class="btn ghost" data-act="pl-okall">Duyệt tất cả</button><button class="btn pri" data-act="pl-ai">✦ AI soạn 7 ngày${br?' · '+esc(br.name):''}</button></div>
+ <button class="btn ghost" data-act="pl-csv">Xuất Excel (CSV)</button><button class="btn ghost" data-act="pl-okall">Duyệt tất cả</button><button class="btn pri" data-act="pl-new">✦ AI hỗ trợ soạn bài</button></div>
  <div class="plt"><div class="plh"><span>Ngày đăng</span><span>Nội dung</span><span>Trạng thái</span><span></span></div>
- ${L.map(r=>{const b=ST.branches.find(x=>x.id===r.branch),iss=safety(r.caption,'facebook',{banned:b?b.banned:[]}),hi=iss.filter(i=>i.sev==='high').length,pr=r.pid&&P_(r.pid);
+ ${L.map(r=>{const b=ST.branches.find(x=>x.id===r.branch),iss=safety(r.caption,'facebook',{banned:b?b.banned:[]}),hi=iss.filter(i=>i.sev==='high').length,md=mediaOf(r);
   return`<div class="plr"><div><b>${new Date(r.date+'T00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'})}</b><span>${esc(r.time)}</span>${b?`<em>${esc(b.name)}</em>`:''}</div>
-  <div class="plc"><b>${esc(r.topic)}</b><span class="note">${esc(PURPOSE.find(p=>p[0]===r.purpose)?.[1]||'')}${r.music?' · ♪ '+esc(r.music):''}${pr?' · 🎬 '+esc(pr.name):''}</span><pre>${esc(r.caption)}</pre>${iss.length?`<span style="color:${hi?'var(--red)':'var(--org)'};font-size:12px">${hi?'⛔':'⚠'} ${esc(iss[0].msg)}</span>`:'<span style="color:var(--grn);font-size:12px">✓ An toàn</span>'}</div>
-  <div><span class="pst" style="--c:${PST[r.status][1]}">${PST[r.status][0]}</span></div>
-  <div class="pla"><button class="btn sm ghost" data-act="pl-edit" data-id="${r.id}">Sửa</button>${r.status!=='ok'&&r.status!=='posted'?`<button class="btn sm pri" data-act="pl-ok" data-id="${r.id}" ${hi?'disabled title="Còn lỗi nghiêm trọng"':''}>Duyệt</button>`:''}${r.status==='ok'?`<button class="btn sm ghost" data-act="pl-sched" data-id="${r.id}">Gắn video & hẹn giờ</button>`:''}</div></div>`}).join('')||'<div class="note" style="padding:14px">Chưa có bài. Bấm "✦ AI soạn 7 ngày" để AI lên nội dung và ngày đăng cho nhánh đang chọn, anh duyệt từng bài.</div>'}</div>`}
-function planEdit(r){const m=modal(`<h2>Sửa bài · ${esc(r.topic)}</h2><div class="fgrid"><label class="fl"><span>Ngày đăng</span><input class="in" type="date" id="pD" value="${r.date}"></label><label class="fl"><span>Giờ</span><input class="in" type="time" id="pT" value="${r.time}"></label>
- <label class="fl"><span>Chủ đề</span><input class="in" id="pTp" value="${esc(r.topic)}"></label><label class="fl"><span>Nhạc trend (chọn khi đăng)</span><input class="in" id="pM" value="${esc(r.music||'')}"></label></div>
- <label class="fl" style="margin-top:10px"><span>Caption + hashtag</span><textarea class="in" id="pC" rows="7">${esc(r.caption)}</textarea></label><div id="pS"></div>
- <div class="row" style="margin-top:12px"><button class="btn ghost red" id="pDel">Xoá bài</button><button class="btn ghost" id="pRe">✦ Viết lại</button><span class="sp"></span><button class="btn ghost" id="pFix">Sửa tự động</button><button class="btn pri" id="pOk">Lưu</button></div>`,'wide');
- const b=ST.branches.find(x=>x.id===r.branch),chk=()=>{$('#pS').innerHTML=issuesHtml(safety($('#pC').value,'facebook',{banned:b?b.banned:[]}))};$('#pC').oninput=chk;chk();
- $('#pRe').onclick=()=>{r.seed=(r.seed||0)+1;r.topic=$('#pTp').value;$('#pC').value=planCaption(r,b);chk()};$('#pFix').onclick=()=>{$('#pC').value=autoFix($('#pC').value,'facebook');chk()};
- $('#pDel').onclick=async()=>{ST.plan=ST.plan.filter(x=>x!==r);await KV.set('plan',ST.plan);closeModal();render()};
- $('#pOk').onclick=async()=>{Object.assign(r,{date:$('#pD').value,time:$('#pT').value,topic:$('#pTp').value,music:$('#pM').value,caption:$('#pC').value});if(r.status==='draft')r.status='review';await KV.set('plan',ST.plan);closeModal();render()}}
-function planSched(r){const L=ST.projects.filter(p=>p.status==='done');if(!L.length)return toast('Chưa có video đã xuất. Dựng và xuất video trước');
- const m=modal(`<h2>Chọn video cho bài "${esc(r.topic)}"</h2><div class="list">${L.map(p=>`<div class="li"><div class="th" style="background-image:url(${p.thumb||''})"></div><div class="tx"><b>${esc(p.name)}</b><span>${fmtT(p.outDur||p.dur)}</span></div><button class="btn sm pri" data-pp="${p.id}">Chọn</button></div>`).join('')}</div>`);
- m.querySelectorAll('[data-pp]').forEach(x=>x.onclick=async()=>{r.pid=x.dataset.pp;await KV.set('plan',ST.plan);closeModal();schedForm(r.pid,null,{cap:r.caption,at:new Date(r.date+'T'+(r.time||'20:00')).getTime(),ch:r.ch,plan:r.id})})}
+  <div class="plc"><b>${esc(r.topic)}</b><span class="note">${esc(PURPOSE.find(p=>p[0]===r.purpose)?.[1]||'')}${r.music?' · ♪ '+esc(r.music):''}</span>
+  ${md.length?`<div class="pmd">${md.map(m=>`<span class="pm" title="${esc(m.name)}" style="background-image:url(${m.thumb||''})">${m.type==='video'?'▶':''}${m.kind==='project'&&!m.ready?'<i>chưa xuất</i>':''}</span>`).join('')}</div>`:'<span class="note" style="color:var(--org)">Chưa gắn ảnh/video</span>'}
+  <pre>${esc(r.caption)}</pre>${iss.length?`<span style="color:${hi?'var(--red)':'var(--org)'};font-size:12px">${hi?'⛔':'⚠'} ${esc(iss[0].msg)}</span>`:'<span style="color:var(--grn);font-size:12px">✓ An toàn</span>'}</div>
+  <div><span class="pst" style="--c:${PST[r.status][1]}">${PST[r.status][0]}</span>${r.postId?'<div class="note">Đã hẹn giờ</div>':''}</div>
+  <div class="pla"><button class="btn sm ghost" data-act="pl-edit" data-id="${r.id}">Sửa</button><button class="btn sm ghost red" data-act="pl-del" data-id="${r.id}">Xoá</button>${r.status!=='ok'&&r.status!=='posted'?`<button class="btn sm pri" data-act="pl-ok" data-id="${r.id}" ${hi?'disabled title="Còn lỗi nghiêm trọng"':''}>Duyệt</button>`:''}${r.status==='ok'?`<button class="btn sm pri" data-act="pl-sched" data-id="${r.id}">${md.some(m=>m.kind==='project')?'Hẹn giờ đăng':'Đăng'}</button>`:''}</div></div>`}).join('')||'<div class="note" style="padding:14px">Chưa có bài. Bấm "✦ AI hỗ trợ soạn bài": anh chọn ngày, giờ, chủ đề, mục đích và ảnh/video, AI viết caption + hashtag để anh duyệt.</div>'}</div>`}
+function planCompose(r0,fresh){const br=curBranch(),isNew=!r0||!!fresh;const d=new Date(Date.now()+864e5);
+ const r=r0?JSON.parse(JSON.stringify(r0)):{id:uidS('pl'),date:d.toISOString().slice(0,10),time:'20:00',branch:br?br.id:'',ch:br?br.channelIds.slice():[],purpose:'product',topic:'',caption:'',status:'review',seed:0,music:'',media:[]};
+ r.media=r.media||[];
+ const vids=ST.projects,lib=ST.media;
+ const m=modal(`<h2>${isNew?'✦ AI hỗ trợ soạn bài':'Sửa bài'}</h2>
+ <div class="fgrid"><label class="fl"><span>Ngày đăng</span><input class="in" type="date" id="pD" value="${r.date}"></label><label class="fl"><span>Giờ đăng</span><input class="in" type="time" id="pT" value="${r.time}"></label>
+ <label class="fl"><span>Chủ đề</span><input class="in" id="pTp" value="${esc(r.topic)}" placeholder="VD: Sơ mi lụa trắng mới về, giảm 30% cuối tuần"></label>
+ <label class="fl"><span>Mục đích</span><select class="in" id="pPu">${PURPOSE.map(p=>`<option value="${p[0]}" ${r.purpose===p[0]?'selected':''}>${p[1]}</option>`).join('')}</select></label>
+ <label class="fl"><span>Nhánh</span><select class="in" id="pBr">${ST.branches.map(b=>`<option value="${b.id}" ${r.branch===b.id?'selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+ <label class="fl"><span>Nhạc trend (chọn khi đăng TikTok)</span><input class="in" id="pM" value="${esc(r.music||'')}" list="trendL"><datalist id="trendL">${ST.trend.map(t=>`<option value="${esc(t.name)}">`).join('')}</datalist></label></div>
+ ${ST.channels.length?`<div class="lbl" style="margin:12px 0 6px">Đăng lên</div><div class="ckl">${ST.channels.map(c=>`<label><input type="checkbox" data-pc="${c.id}" ${r.ch.includes(c.id)?'checked':''}>${esc(c.name)} · ${PLAT[c.platform][0]}</label>`).join('')}</div>`:''}
+ <div class="row" style="margin:14px 0 6px"><span class="lbl" style="margin:0">Ảnh / video đính kèm</span><span class="sp"></span><button class="btn sm ghost" id="pUp">+ Tải ảnh/video vào kho media</button></div>
+ <div class="mpk"><div class="note" style="width:100%;margin:0">Video đã dựng</div>${vids.map(p=>`<button class="mpi ${r.media.some(x=>x.kind==='project'&&x.id===p.id)?'on':''}" data-mk="project" data-mi="${p.id}" style="background-image:url(${p.thumb||''})"><span>▶ ${p.outBlobId?'':'(chưa xuất) '}${esc(p.name)}</span></button>`).join('')||'<span class="note">Chưa có video đã dựng.</span>'}
+ <div class="note" style="width:100%;margin:6px 0 0">Kho media</div>${lib.map(x=>`<button class="mpi ${r.media.some(y=>y.kind==='lib'&&y.id===x.id)?'on':''}" data-mk="lib" data-mi="${x.id}" style="background-image:url(${x.thumb||''})"><span>${x.type==='video'?'▶ ':''}${esc(x.name)}</span></button>`).join('')||'<span class="note">Trống. Tải ảnh sản phẩm, ảnh đã chỉnh hoặc video lên kho.</span>'}</div>
+ <div class="row" style="margin:14px 0 6px"><span class="lbl" style="margin:0">Caption + hashtag</span><span class="sp"></span><button class="btn sm pri" id="pGen">✦ AI soạn</button><button class="btn sm ghost" id="pFix">Sửa tự động</button></div>
+ <textarea class="in" id="pC" rows="7" placeholder="Bấm ✦ AI soạn để AI viết theo chủ đề, mục đích và phong cách của nhánh">${esc(r.caption)}</textarea><div id="pS"></div>
+ <div class="row" style="margin-top:12px">${isNew?'<button class="btn ghost" data-act="close">Huỷ</button>':'<button class="btn ghost red" id="pDel">Xoá bài</button>'}<span class="sp"></span><button class="btn pri" id="pOk">Lưu bài</button></div>`,'wide');
+ const bOf=()=>ST.branches.find(x=>x.id===$('#pBr').value),chk=()=>{const b=bOf();$('#pS').innerHTML=$('#pC').value.trim()?issuesHtml(safety($('#pC').value,'facebook',{banned:b?b.banned:[]})):''};
+ const read=()=>Object.assign(r,{date:$('#pD').value,time:$('#pT').value,topic:$('#pTp').value.trim(),purpose:$('#pPu').value,branch:$('#pBr').value,music:$('#pM').value.trim(),caption:$('#pC').value,ch:[...m.querySelectorAll('[data-pc]')].filter(e=>e.checked).map(e=>e.dataset.pc)});
+ $('#pC').oninput=chk;chk();
+ m.querySelectorAll('[data-mk]').forEach(e=>e.onclick=()=>{const k=e.dataset.mk,id=e.dataset.mi,i=r.media.findIndex(x=>x.kind===k&&x.id===id);if(i>=0)r.media.splice(i,1);else r.media.push({kind:k,id});e.classList.toggle('on',i<0)});
+ $('#pUp').onclick=()=>{read();PC={r,isNew};$('#fLib').click()};
+ $('#pGen').onclick=()=>{read();if(!r.topic)return toast('Nhập chủ đề trước');r.seed=(r.seed||0)+(r.caption?1:0);$('#pC').value=planCaption(r,bOf());chk()};
+ $('#pFix').onclick=()=>{$('#pC').value=autoFix($('#pC').value,'facebook');chk()};
+ if($('#pDel'))$('#pDel').onclick=async()=>{ST.plan=ST.plan.filter(x=>x.id!==r.id);await KV.set('plan',ST.plan);closeModal();render();toast('Đã xoá bài')};
+ $('#pOk').onclick=async()=>{read();if(!r.topic)return toast('Nhập chủ đề');if(!r.caption.trim()){r.caption=planCaption(r,bOf())}
+  const i=ST.plan.findIndex(x=>x.id===r.id);if(i>=0)ST.plan[i]=r;else ST.plan.push(r);await KV.set('plan',ST.plan);ST.soTab='plan';closeModal();render();toast(isNew?'Đã lưu bài, chờ anh duyệt':'Đã lưu')}}
+let PC=null;
+async function addLibFiles(files){for(const f of files){const isV=f.type.startsWith('video'),info=isV?await probeVideo(f):await probeImage(f);const blobId=uidS('ml');await IDB.put('blobs',{id:blobId,blob:f});
+  ST.media.unshift({id:blobId,blobId,name:f.name.replace(/\.[^.]+$/,''),type:isV?'video':'image',thumb:info.thumb,at:Date.now()});if(PC)PC.r.media.push({kind:'lib',id:blobId})}
+ await KV.set('mediaLib',ST.media);if(PC){const o=PC;PC=null;planCompose(o.r,o.isNew)}else render();toast('Đã thêm vào kho media')}
+async function planPost(r){const md=mediaOf(r),pj=md.find(m=>m.kind==='project');
+ if(pj){if(!pj.ready)return toast('Video "'+pj.name+'" chưa xuất. Mở app dựng và bấm Xuất video trước');return schedForm(pj.pid,null,{cap:r.caption,at:new Date(r.date+'T'+(r.time||'20:00')).getTime(),ch:r.ch,plan:r.id})}
+ if(!md.length)return toast('Gắn ảnh hoặc video vào bài trước (bấm Sửa)');
+ await copy(r.caption+(r.music?`\n\n(Nhạc: ${r.music})`:''));for(const m of md){const b=await IDB.get('blobs',m.blobId);if(!b)continue;const a=document.createElement('a');a.href=URL.createObjectURL(b.blob);a.download=m.name+(b.blob.type.includes('png')?'.png':b.blob.type.startsWith('image')?'.jpg':'.mp4');a.click()}
+ const plats=[...new Set(r.ch.map(i=>(ST.channels.find(c=>c.id===i)||{}).platform).filter(Boolean))];for(const p of plats.length?plats:['facebook'])window.open(PLAT[p][2],'_blank','noopener');
+ r.status='posted';r.at=Date.now();await KV.set('plan',ST.plan);render();toast('Đã copy caption, tải ảnh/video và mở trang đăng. Dán caption, chọn file rồi bấm Đăng')}
+function probeImage(file){return new Promise(res=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=160/Math.max(im.naturalWidth,im.naturalHeight||1);c.width=Math.round(im.naturalWidth*k)||90;c.height=Math.round(im.naturalHeight*k)||160;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res({w:im.naturalWidth,h:im.naturalHeight,dur:3,thumb:c.toDataURL('image/jpeg',.75),image:true});URL.revokeObjectURL(url)};im.onerror=()=>res({w:9,h:16,dur:3,thumb:'',image:true});im.src=url})}
 function planCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Ngày','Giờ','Nhánh','Chủ đề','Mục đích','Nhạc','Caption','Trạng thái'],...ST.plan.map(r=>[r.date,r.time,(ST.branches.find(b=>b.id===r.branch)||{}).name,r.topic,(PURPOSE.find(p=>p[0]===r.purpose)||[])[1],r.music,r.caption,PST[r.status][0]])];
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='ke-hoach-noi-dung.csv';a.click()}
 
@@ -803,10 +837,11 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'mu-del':{const m=ST.music[+d.i];if(m&&confirm('Xoá "'+m.name+'" khỏi kho nhạc?')){await IDB.del('blobs',m.blobId).catch(()=>{});ST.music.splice(+d.i,1);await KV.set('musicLib',ST.music);render()}break}
  case'tr-add':{const n=prompt('Tên bài nhạc trend (VD: Thiệp hồng – Trường Lê)');if(n&&n.trim()){const l=prompt('Link bài trên TikTok (không bắt buộc)')||'';const md=prompt('Hợp với: Sôi động / Vui tươi / Nhẹ nhàng / Sang trọng / Cảm xúc','Vui tươi')||'';ST.trend.unshift({name:n.trim(),link:/^https?:\/\//.test(l.trim())?l.trim():'',mood:MOODS.find(x=>x.toLowerCase()===md.trim().toLowerCase())||'',at:Date.now()});await KV.set('trendSongs',ST.trend);render()}break}
  case'tr-del':ST.trend.splice(+d.i,1);await KV.set('trendSongs',ST.trend);render();break;
- case'pl-f':ST.planF=d.v;render();break;case'pl-ai':aiPlan(7);break;case'pl-csv':planCsv();break;
+ case'pl-f':ST.planF=d.v;render();break;case'pl-new':planCompose();break;
+ case'pl-del':ST.plan=ST.plan.filter(x=>x.id!==d.id);await KV.set('plan',ST.plan);render();toast('Đã xoá bài');break;case'pl-csv':planCsv();break;
  case'pl-ok':{const r=ST.plan.find(x=>x.id===d.id);if(r){r.status='ok';await KV.set('plan',ST.plan);render()}break}
  case'pl-okall':{let n=0;for(const r of ST.plan)if(r.status==='review'||r.status==='draft'){const b=ST.branches.find(x=>x.id===r.branch);if(!safety(r.caption,'facebook',{banned:b?b.banned:[]}).some(i=>i.sev==='high')){r.status='ok';n++}}await KV.set('plan',ST.plan);render();toast(`Đã duyệt ${n} bài`);break}
- case'pl-edit':planEdit(ST.plan.find(x=>x.id===d.id));break;case'pl-sched':planSched(ST.plan.find(x=>x.id===d.id));break;case'tpl-auto':ST.tplPicked=false;render();break;
+ case'pl-edit':planCompose(ST.plan.find(x=>x.id===d.id));break;case'pl-sched':planPost(ST.plan.find(x=>x.id===d.id));break;case'tpl-auto':ST.tplPicked=false;render();break;
  case'br-pick':case'br-use':ST.branch=d.id;await KV.set('branchSel',d.id);render();toast('Đang dùng nhánh '+(curBranch()||{}).name);break;
  case'br-new':{const n=prompt('Tên nhánh mới');if(n&&n.trim()){const b={id:uidS('br'),name:n.trim(),desc:'',industry:'thoitrang',pron:'',audience:'',products:[],ctas:[],tags:[],banned:[],tpl:'',brandName:'',channelIds:[],styleIds:[],knowledge:[]};ST.branches.push(b);await saveBranches();go('branch/'+b.id)}break}
  case'br-save':{const b=ST.branches.find(x=>x.id===d.id);readBranchForm(b);await saveBranches();toast('Đã lưu hồ sơ nhánh');render();break}
@@ -846,6 +881,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
 $('#fVid').onchange=e=>{const f=[...e.target.files];if($('#fVid').dataset.mk){delete $('#fVid').dataset.mk;mkFile(f[0])}else addVideos(f,ST.mode==='short');e.target.value=''};
 $('#fTxt').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t=await f.text();if(/\d\d:\d\d:\d\d,\d+\s*-->/.test(t))t=t.replace(/^\d+\s*$/gm,'').replace(/.*-->.*\n/g,'').replace(/\n{2,}/g,'\n');ST.set.transcript=t.trim();toast('Đã thêm lời thoại cho phụ đề');e.target.value='';if(['setup','home'].includes(ST.view))render()};
 $('#fJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());for(const k of['channels','posts','reports','brands','brand','customTpl','styles','branches','trendSongs','plan'])if(o[k]!==undefined)await KV.set(k,o[k]);await loadAll();render();toast('Đã nhập dữ liệu sao lưu')}catch(_){toast('File không hợp lệ')}e.target.value=''};
+$('#fLib').onchange=async e=>{await addLibFiles([...e.target.files]);e.target.value=''};
 $('#fMus').onchange=async e=>{await addMusicFiles([...e.target.files]);e.target.value=''};
 $('#fPack').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await importPack(JSON.parse(await f.text()),f.name);go('branch/'+b.id)}catch(_){toast('File gói nhánh không hợp lệ')}e.target.value=''};
 $('#fKnow').onchange=async e=>{const b=ST.branches.find(x=>x.id===$('#fKnow').dataset.b);if(!b)return;for(const f of e.target.files){let t=await f.text();if(/\.json$/i.test(f.name)){try{const o=JSON.parse(t);if(o&&(o.type===PACK||o.branch)){await importPack(o,f.name);continue}t=JSON.stringify(o,null,1)}catch(_){}}await addKnow(b,f.name,t)}e.target.value=''};
