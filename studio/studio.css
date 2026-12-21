@@ -321,3 +321,15 @@ table.dt td{border-color:#f6dbe7}
 .mpi .rx{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#000a;color:#fff;font-size:11px;z-index:2}#rFiles .mpi.on::after{display:none}
 .rc .sw,.note .sw{width:12px;height:12px;vertical-align:-2px}
 .modal .lbl{margin-top:12px}
+.slots{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow:auto;padding-right:4px}
+.srow{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid #f6cfe2;border-radius:12px;background:#fff}
+.srow.empty{grid-template-columns:30px 1fr 150px 150px;background:#fff9fc;border-style:dashed}
+.srow.ok{border-color:#ff9cc6;background:linear-gradient(90deg,#fff0f7,#fff)}
+.srow .sn{font-weight:800;color:#c2266f;text-align:center;font-size:13px}
+.srow .stx{min-width:0;display:flex;flex-direction:column;gap:2px}.srow .stx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .stx a.note{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sbt{display:flex;gap:6px}.srow .in{padding:8px 10px;min-height:0}
+.tgs i.warn{background:#fff3d6;color:#9a6200}.tgs i.okk{background:#e3f8ea;color:#1c7a40}
+.mixc{margin-bottom:14px;border:1.5px solid #ff9cc6}
+@media(max-width:720px){.slots{max-height:none;overflow:visible}.srow.empty{grid-template-columns:26px 1fr 1fr}.srow.empty .sq{grid-column:2/4}.srow.empty .sqp{grid-column:2}.srow.empty .sqb{grid-column:3}}
+.pill{font-size:12px;font-weight:700;color:#c2266f;background:#ffe9f3;border-radius:20px;padding:3px 10px}
