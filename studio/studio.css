@@ -235,3 +235,73 @@ table.dt input,table.dt select{width:100%;background:var(--p0);border:1px solid 
 .ail{text-align:left;font-size:13px;line-height:1.55;background:var(--p2);border-radius:12px;padding:10px 12px;margin-top:10px;color:#e8e8ec}
 .ail b{display:block;margin-bottom:4px;color:var(--acc)}.ail.tip b{color:var(--org)}
 @media(max-width:700px){.fgrid{grid-template-columns:1fr}}
+
+/* ===== Giao diện sáng · kim tuyến hồng phấn · Noel ===== */
+:root{--bg:#fff7fb;--p0:#ffffff;--p1:#ffffff;--p2:#fff0f6;--p3:#ffe1ee;--ln:#f6d2e2;--ink:#2b1b24;--mut:#8f6f80;--mut2:#bd9db0;--acc:#ff4f9a;--acc2:#ff7ab5;--accInk:#ffffff;--red:#e8364f;--grn:#17a865;--blu:#2f7fe0;--org:#e08600;color-scheme:light}
+body{background:var(--bg);color:var(--ink)}
+#side{background:linear-gradient(180deg,#fff 0,#fff5fa 100%);border-right:1px solid var(--ln)}
+#nav a{color:#5c4150}#nav a:hover{background:var(--p2)}#nav a.on{background:var(--p3);color:#c2266f}
+#nav a em{background:#ffe1ee;color:#c2266f}
+.btn:hover{background:var(--p3)}
+.btn.pri{box-shadow:0 6px 18px -8px #ff4f9a99}
+.disk i,.pbar{background:#f8dbe8}
+.tg::after{background:#fff;box-shadow:0 1px 3px #0003}
+.seg button{color:#6b4d5d}
+.drop{border-color:#f3b3cf;background:repeating-linear-gradient(135deg,#fff 0 12px,#fff6fa 12px 24px)}
+.chip{color:#4d3341;background:#fff}.chip:hover{border-color:#ffb3d1}
+.chip.w{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tc{background:#fff}.tc:hover{border-color:#ffb3d1}
+#modal{background:#4a1f3366}
+.md{box-shadow:0 30px 80px -30px #a0306a66}
+.spin{border-color:#f8dbe8;border-top-color:var(--acc)}
+#toast{background:#2b1b24;color:#fff}
+.lnk{color:#6b4d5d}
+.bars .avg{border-color:#d7b0c3}
+.lg .tr,.ln .tr{background:#f8dbe8}
+.ln p,.top q,.adv ul,.trd summary{color:#5c4150}
+table.dt td{border-color:#f6dbe7}
+.brs b,.fl .in{color:var(--ink)}
+.ail{color:var(--ink);background:#fff5fa;border:1px solid var(--ln)}.ail.tip b{color:#d27a00}
+.aiwho b{color:#c2266f}
+.card,.brc,.li,.cap,.box{box-shadow:0 10px 30px -22px #c2266f55}
+.in,.ta{background:#fff;color:var(--ink);border-color:var(--ln)}
+.in:focus,.ta:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px #ff4f9a22}
+.logo{background:linear-gradient(135deg,#ff7ab5,#ff4f9a)!important;position:relative}
+/* mũ Noel trên logo */
+.brand .logo::after,#mtop .logo::after{content:"";position:absolute;left:-4px;top:-9px;width:18px;height:13px;background:#e8364f;border-radius:10px 12px 2px 2px;transform:rotate(-22deg);box-shadow:0 3px 0 -1px #fff}
+.brand .logo::before,#mtop .logo::before{content:"";position:absolute;left:-8px;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;z-index:1;box-shadow:0 0 0 1px #f3c}
+/* nền kim tuyến */
+#main{background:radial-gradient(900px 340px at 15% -80px,#ffd6e8 0,transparent 70%),radial-gradient(700px 300px at 100% -60px,#ffe9c9 0,transparent 70%),var(--bg)!important}
+#main::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;
+ background-image:radial-gradient(circle,#ff9cc7 0 1.1px,transparent 1.8px),radial-gradient(circle,#ffc7de 0 1px,transparent 1.6px),radial-gradient(circle,#f7c873 0 .9px,transparent 1.5px),radial-gradient(circle,#fff 0 1.3px,transparent 2px);
+ background-size:43px 47px,67px 59px,97px 89px,29px 31px;background-position:0 0,17px 23px,41px 7px,9px 13px;animation:glit 3.2s ease-in-out infinite alternate}
+@keyframes glit{from{opacity:.35}to{opacity:.7}}
+#view{position:relative;z-index:1}
+/* dây đèn Noel */
+#garland{position:fixed;top:0;left:0;right:0;height:14px;pointer-events:none;z-index:30;background:radial-gradient(circle at 10px 9px,#ff4f9a 0 3.5px,transparent 4.5px) 0 0/80px 14px,radial-gradient(circle at 30px 9px,#f7c34b 0 3.5px,transparent 4.5px) 0 0/80px 14px,radial-gradient(circle at 50px 9px,#2fbf71 0 3.5px,transparent 4.5px) 0 0/80px 14px,radial-gradient(circle at 70px 9px,#5aa9ff 0 3.5px,transparent 4.5px) 0 0/80px 14px;animation:tw 1.6s steps(2) infinite}
+#garland::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-bottom:1.5px solid #3d6b3f55;border-radius:0 0 50% 50%/0 0 100% 100%}
+@keyframes tw{50%{filter:brightness(1.35) saturate(1.2)}}
+/* tuyết rơi nhẹ */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#snow i{position:absolute;top:-20px;color:#ffc1dc;font-style:normal;font-size:14px;animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(30px,110vh,0) rotate(200deg)}}
+.xmas{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#c2266f;background:#fff0f6;border:1px dashed #f3b3cf;border-radius:10px;padding:8px 10px;margin:8px 0}
+@media (prefers-reduced-motion:reduce){#snow,#main::before{animation:none}#snow{display:none}#garland{animation:none}}
+@media (max-width:899px){#snow i:nth-child(n+7){display:none}#main::before{animation:none;opacity:.45}}
+/* kho nhạc, CapCut, kế hoạch nội dung */
+.msrc{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ms{display:flex;flex-direction:column;gap:4px;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:12px;color:var(--ink)}.ms b{color:#c2266f}.ms span{font-size:12px;color:var(--mut)}
+.in.sm{height:32px;width:auto;padding:0 8px;font-size:12px}
+.steps2{display:grid;gap:6px;font-size:13.5px}.steps2 b{color:var(--acc)}
+.plt{background:#fff;border:1px solid var(--ln);border-radius:14px;overflow:hidden}
+.plh,.plr{display:grid;grid-template-columns:110px 1fr 110px 210px;gap:12px;padding:10px 14px;align-items:start}
+.plh{background:var(--p2);font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.plr{border-top:1px solid var(--ln)}.plr>div:first-child{display:flex;flex-direction:column;gap:2px;font-size:13px}.plr em{font-style:normal;font-size:11px;color:#c2266f;font-weight:700}
+.plc{display:flex;flex-direction:column;gap:4px;min-width:0}.plc pre{margin:0;white-space:pre-wrap;font:13px/1.45 inherit;font-family:inherit;color:#4d3341;background:var(--p2);border-radius:10px;padding:8px 10px}
+.pst{display:inline-block;font-size:12px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:20px;padding:3px 10px}
+.pla{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media (max-width:899px){.plh{display:none}.plr{grid-template-columns:1fr;gap:8px}.pla{justify-content:flex-start}}
+.btn.pri:hover{background:#ff6aab}
+.drop:hover,.drop.over{background:#ff4f9a0d}
+.badge.y{background:#ff4f9a1f;color:#c2266f}
+@media (max-width:899px){#mtop{background:#fff7fbee;padding-top:calc(14px + env(safe-area-inset-top,0px))}#mtop b{color:var(--ink)}}

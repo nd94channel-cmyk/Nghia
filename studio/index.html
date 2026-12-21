@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#fff7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<div id="garland"></div><div id="snow"><i style="left:4%;animation-duration:14s;animation-delay:-3s;font-size:12px">❄</i><i style="left:15%;animation-duration:18s;animation-delay:-9s;font-size:16px">✦</i><i style="left:27%;animation-duration:16s;animation-delay:-1s;font-size:11px">❄</i><i style="left:39%;animation-duration:21s;animation-delay:-12s;font-size:14px">✧</i><i style="left:52%;animation-duration:15s;animation-delay:-6s;font-size:13px">❄</i><i style="left:63%;animation-duration:19s;animation-delay:-2s;font-size:17px">✦</i><i style="left:74%;animation-duration:17s;animation-delay:-10s;font-size:12px">❄</i><i style="left:85%;animation-duration:22s;animation-delay:-5s;font-size:15px">✧</i><i style="left:93%;animation-duration:16s;animation-delay:-13s;font-size:11px">❄</i><i style="left:33%;animation-duration:24s;animation-delay:-17s;font-size:10px">✦</i></div>
 <div id="app">
   <aside id="side">
     <div class="brand"><span class="logo"></span><b>Studio ND94</b><small>v2</small><button class="ib" data-act="side-close" title="Thu gọn"></button></div>
@@ -32,6 +33,7 @@
     <div class="vhead"><span>VIDEO CỦA BẠN</span><b id="vCount">0</b></div>
     <div id="vList"></div>
     <div class="disk"><div><span>Ổ đĩa</span><b id="diskTxt">…</b></div><i><u id="diskBar"></u></i></div>
+    <div class="xmas">🎄 Giáng sinh an lành · Studio ND94</div>
     <label class="bgrun"><input type="checkbox" id="bgRun"><span class="tg"></span>Luôn chạy nền</label>
   </aside>
   <div id="scrim" data-act="side-close"></div>
@@ -44,6 +46,7 @@
 <div id="toast"></div>
 <input type="file" id="fVid" accept="video/*" multiple hidden>
 <input type="file" id="fTxt" accept=".txt,.srt,text/plain" hidden>
+<input type="file" id="fMus" accept="audio/*,.mp3,.m4a,.wav" multiple hidden>
 <input type="file" id="fPack" accept="application/json,.json" hidden>
 <input type="file" id="fKnow" accept=".txt,.md,.csv,.json,.srt,text/plain,application/json" multiple hidden>
 <input type="file" id="fJson" accept="application/json,.json" hidden>
