@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nhịp Studio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Nhịp Studio</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=Oswald:wght@500;700&family=Montserrat:wght@700;800&family=Playfair+Display:wght@700;800&family=Dancing+Script:wght@700&display=swap">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><span class="logo"></span><b>Nhịp Studio</b><small>v1.0</small><button class="ib" data-act="side-close" title="Thu gọn"></button></div>
+    <nav id="nav">
+      <a data-go="home" data-ic="home">Trang chủ</a>
+      <a data-go="fx" data-ic="cube">Kho hiệu ứng của tôi</a>
+      <a data-go="social" data-ic="share">Mạng xã hội <em>PRO</em></a>
+      <a data-go="analyze" data-ic="chart">Phân tích kênh <em>PRO</em></a>
+      <a data-go="integ" data-ic="plug">Tích hợp <em>PRO</em></a>
+      <a data-go="mktpl" data-ic="spark">Tạo mẫu từ video <em>PRO</em></a>
+    </nav>
+    <label class="search"><span data-ic="search"></span><input id="vSearch" placeholder="Tìm video..."></label>
+    <div class="vhead"><span>VIDEO CỦA BẠN</span><b id="vCount">0</b></div>
+    <div id="vList"></div>
+    <div class="disk"><div><span>Ổ đĩa</span><b id="diskTxt">…</b></div><i><u id="diskBar"></u></i></div>
+    <label class="bgrun"><input type="checkbox" id="bgRun"><span class="tg"></span>Luôn chạy nền</label>
+  </aside>
+  <div id="scrim" data-act="side-close"></div>
+  <main id="main">
+    <div id="mtop"><button class="ib" data-act="side-open" data-ic="menu"></button><span class="logo"></span><b>Nhịp Studio</b><span style="flex:1"></span><a class="btn sm" href="../" title="Mở app dựng video">Mở app dựng</a></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div id="modal"></div>
+<div id="toast"></div>
+<input type="file" id="fVid" accept="video/*" multiple hidden>
+<input type="file" id="fTxt" accept=".txt,.srt,text/plain" hidden>
+<input type="file" id="fJson" accept="application/json,.json" hidden>
+<script src="studio.js"></script>
+</body>
+</html>
