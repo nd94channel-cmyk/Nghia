@@ -219,3 +219,5 @@ table.dt input,table.dt select{width:100%;background:var(--p0);border:1px solid 
  .week{grid-template-columns:repeat(7,150px)}
  textarea,input,select{font-size:16px!important}
 }
+.sf{font-size:12px;margin-top:6px;display:flex;flex-direction:column;gap:3px;line-height:1.4}
+.sf .hi{color:#ff6b6b}.sf .md{color:#ffc24b}.sf .ok{color:#9be15d}
