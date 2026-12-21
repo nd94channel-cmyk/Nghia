@@ -24,7 +24,7 @@ Mở link bằng Safari, bấm nút Chia sẻ, chọn **Thêm vào Màn hình ch
 
 Link: https://nd94channel-cmyk.github.io/Nghia/
 
-## Studio Nghĩa Duyên (dashboard) — `studio/`
+## Studio ND94 (dashboard) — `studio/`
 Link: https://nd94channel-cmyk.github.io/Nghia/studio/
 
 Dashboard điều phối, dùng chung bộ nhớ trình duyệt (IndexedDB `nhip-studio`) với app dựng:

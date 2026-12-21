@@ -1,5 +1,5 @@
 /* Dựng Video — editor nhiều làn (Chữ, Phụ đề, Cảnh trám, Đồ hoạ, Zoom, Video, Âm thanh).
-   Dùng chung IndexedDB "nhip-studio" với Studio Nghĩa Duyên (studio/). */
+   Dùng chung IndexedDB "nhip-studio" với Studio ND94 (studio/). */
 (()=>{
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -373,7 +373,7 @@ async function startExport(q){initAudio();pause();const keepSel=S.sel;S.sel=null
  const type=(rec.mimeType||mime||'video/webm').split(';')[0];outBlob=new Blob(chunks,{type});const ext=type.includes('mp4')?'mp4':'webm',d=new Date(),p2=n=>String(n).padStart(2,'0');
  outName=`${(PNAME||'video').replace(/[^\p{L}\d]+/gu,'-').slice(0,40)}-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.${ext}`;
  let saved='';if(PID){try{await saveProject(true);const p=await IDB.get('projects',PID);const bid='o'+PID;await IDB.put('blobs',{id:bid,blob:outBlob});Object.assign(p,{status:'done',outBlobId:bid,outName,outSize:outBlob.size,outDur:S.total,exported:Date.now()});await IDB.put('projects',p);saved=' Đã lưu vào Studio, vào Mạng xã hội để hẹn giờ đăng.'}catch(e){}}
- openMd(`<h2>Xuất xong</h2><video controls playsinline src="${URL.createObjectURL(outBlob)}"></video><div class="note">${esc(outName)} · ${(outBlob.size/1048576).toFixed(1)} MB.${saved} Trên iPhone: bấm "Lưu / Chia sẻ" rồi chọn "Lưu video".</div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Đóng</button>${saved?'<a class="btn" href="studio/#social">Lên lịch đăng</a>':''}<button class="btn pri" id="sv">Lưu / Chia sẻ</button></div>`);$('#sv').onclick=saveOut}
+ openMd(`<h2>Xuất xong</h2><video controls playsinline src="${URL.createObjectURL(outBlob)}"></video><div class="note">${esc(outName)} · ${(outBlob.size/1048576).toFixed(1)} MB.${saved} Trên iPhone: bấm "Lưu / Chia sẻ" rồi chọn "Lưu video".</div><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Đóng</button>${saved?`<a class="btn" href="studio/#sched/${PID}">Lên lịch đăng</a>`:''}<button class="btn pri" id="sv">Lưu / Chia sẻ</button></div>`);$('#sv').onclick=saveOut}
 async function saveOut(){if(!outBlob)return;const f=new File([outBlob],outName,{type:outBlob.type});
  if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=outName;document.body.append(a);a.click();a.remove()}
@@ -398,7 +398,12 @@ async function loadProject(){S.brand=await KV.get('brand',null);if(!PID){renderP
  uid=1+Math.max(0,...S.media.map(m=>m.id),...S.clips.map(c=>c.id),...S.items.map(t=>t.id),...S.music.map(m=>m.id),...S.zooms.map(z=>z.id));
  layout();for(const c of S.clips)if(c.zoom&&c.zoom!==1){S.zooms.push({id:nid(),start:c.start,dur:clen(c),scale:c.zoom,mode:'cut',auto:1});c.zoom=1}
  const fs=new Set(S.items.map(t=>t.font).filter(Boolean));if(document.fonts)await Promise.all([...fs].map(f=>document.fonts.load(`800 40px "${f}"`).catch(()=>{})));
- sizeCanvas();lastSaved=snap();refresh();setTimeout(fitTL,50)}
+ sizeCanvas();lastSaved=snap();refresh();setTimeout(fitTL,50);
+ if(new URLSearchParams(location.search).get('export')){history.replaceState(null,'','?p='+PID);aiDoneMd(p)}}
+function aiDoneMd(p){const a=p.ai||{},L=(t,arr,c)=>arr&&arr.length?`<div class="ail ${c||''}"><b>${t}</b>${arr.map(x=>`<div>${c?'• ':'✓ '}${esc(x)}</div>`).join('')}</div>`:'';
+ openMd(`<h2>AI đã dựng xong</h2><div class="note">${esc(p.name)} · ${fmt(S.total)}. Bấm Xuất video là xong, hoặc xem lại trước.</div>${L('AI đã làm',a.done)}${L('Gợi ý cho anh',a.tips,'tip')}
+ <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="adEdit">Chỉnh tay</button><button class="btn" id="adPlay">Xem lại</button><button class="btn pri" id="adExp">Xuất video</button></div>`);
+ $('#adEdit').onclick=closeMd;$('#adPlay').onclick=()=>{closeMd();seek(0);play()};$('#adExp').onclick=()=>startExport(1080)}
 
 /* ---------- khởi tạo ---------- */
 function refresh(){layout();renderTL();renderPane();$('#empty').style.display=S.clips.length||S.items.length||S.music.length?'none':'grid';updTime();syncMedia(true);draw();updUR();updMeta()}
@@ -409,7 +414,7 @@ $('#bigAdd').onclick=()=>$('#fMedia').click();$('#bExport').onclick=openExport;$
 $('#bFull').onclick=()=>{const st=$('#stage');(st.requestFullscreen||st.webkitRequestFullscreen||(()=>{})).call(st)};
 const ratioMenu=()=>openMd(`<h2>Tỉ lệ khung hình</h2><div class="menu">${Object.keys(RATIOS).map(r=>`<button data-r="${r}">${r}${r==='9:16'?' — TikTok, Reels, Shorts':r==='16:9'?' — YouTube, Facebook':r==='4:5'?' — Facebook, Instagram':' — Vuông'}${S.ratio===r?' ✓':''}</button>`).join('')}</div>`);
 $('#bRatio').onclick=ratioMenu;
-$('#bMore').onclick=()=>{openMd(`<h2>Thêm</h2><div class="menu"><button id="m1">+ Thêm video / ảnh</button><button id="m2">Tỉ lệ khung hình (${S.ratio})</button><button id="m3">Ảnh bìa (lưu khung hiện tại)</button><button id="m4">Sửa bằng lời</button><a class="btn" href="studio/" style="justify-content:flex-start">Về Studio Nghĩa Duyên</a><button data-close>Đóng</button></div><div class="note">Phím tắt: Space phát/dừng · S tách · Delete xoá · ←/→ tua · Ctrl+Z hoàn tác · Ctrl + cuộn để phóng timeline</div>`);
+$('#bMore').onclick=()=>{openMd(`<h2>Thêm</h2><div class="menu"><button id="m1">+ Thêm video / ảnh</button><button id="m2">Tỉ lệ khung hình (${S.ratio})</button><button id="m3">Ảnh bìa (lưu khung hiện tại)</button><button id="m4">Sửa bằng lời</button><a class="btn" href="studio/" style="justify-content:flex-start">Về Studio ND94</a><button data-close>Đóng</button></div><div class="note">Phím tắt: Space phát/dừng · S tách · Delete xoá · ←/→ tua · Ctrl+Z hoàn tác · Ctrl + cuộn để phóng timeline</div>`);
  $('#m1').onclick=()=>{closeMd();$('#fMedia').click()};$('#m2').onclick=ratioMenu;$('#m3').onclick=()=>{closeMd();coverShot()};$('#m4').onclick=()=>{closeMd();aiCmd()}};
 $('#mdc').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){commit();S.ratio=b.dataset.r;sizeCanvas();closeMd();refresh()}});
 $('#projName').onclick=()=>{const n=prompt('Tên dự án',PNAME||'');if(n&&n.trim()){PNAME=n.trim();$('#projName').textContent=PNAME;ensureProject().then(()=>saveProject(true))}};
