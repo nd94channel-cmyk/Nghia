@@ -221,3 +221,17 @@ table.dt input,table.dt select{width:100%;background:var(--p0);border:1px solid 
 }
 .sf{font-size:12px;margin-top:6px;display:flex;flex-direction:column;gap:3px;line-height:1.4}
 .sf .hi{color:#ff6b6b}.sf .md{color:#ffc24b}.sf .ok{color:#9be15d}
+/* nhánh dữ liệu + AI tự dựng */
+.brrow{margin:0 2px 12px;gap:10px;flex-wrap:wrap}
+.aiwho{font-size:12.5px;color:var(--mut);margin:10px 2px 0;line-height:1.5}.aiwho b{color:var(--acc)}
+.trd{margin:8px 2px 4px}.trd summary{cursor:pointer;font-size:13px;font-weight:700;color:#cfcfd6;margin-bottom:6px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.brc{background:var(--p1);border:1px solid var(--ln);border-radius:16px;padding:16px}.brc.on{border-color:var(--acc)}
+.brc .tag,.row>.tag{background:var(--acc);color:#111;margin:0}
+.brs{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut)}.brs b{color:#fff}
+.h3{font-size:15px;margin:0 0 12px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fl{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--mut)}.fl .in{font-weight:500;color:#fff}
+.ail{text-align:left;font-size:13px;line-height:1.55;background:var(--p2);border-radius:12px;padding:10px 12px;margin-top:10px;color:#e8e8ec}
+.ail b{display:block;margin-bottom:4px;color:var(--acc)}.ail.tip b{color:var(--org)}
+@media(max-width:700px){.fgrid{grid-template-columns:1fr}}
