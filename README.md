@@ -6,7 +6,10 @@ App dựng video chạy hoàn toàn trên trình duyệt, không cần server, g
 - Thêm nhiều video, ảnh, nhạc nền. Timeline kim cố định giữa: cuộn để tua.
 - Chia clip, cắt đầu/cuối (kéo hai đầu khối), ghép, dời trái/phải, nhân bản, xóa.
 - Chữ: 5 mẫu (tiêu đề, giá sốc, phụ đề...), 3 font hỗ trợ tiếng Việt, màu, nền, viền, kéo chữ trên khung xem trước.
-- Tốc độ 0.25x đến 4x, bộ lọc màu, âm lượng, khung "lấp đầy" hoặc "vừa khung" (nền mờ).
+- Bộ lọc: 34 bộ lọc theo nhóm (da sáng, tươi, Hàn Quốc, phim, vintage, đồ ăn, đen trắng), chỉnh độ đậm; 12 thanh chỉnh màu.
+- Làm đẹp (`beauty.js`, WebGL + MediaPipe chạy trên máy): AI tự chỉnh, da, khuôn mặt, dáng, môi & má; ảnh có thêm kéo đẩy, chấm mụn, lưu ảnh đã chỉnh. So sánh trước/sau.
+- Video: AI dò người theo lưới 8 khung/giây rồi nội suy, kết quả lưu vào IndexedDB (`kv`, khoá `trk2:<blobId>`).
+- Tốc độ 0.25x đến 4x, âm lượng, khung "lấp đầy" hoặc "vừa khung" (nền mờ).
 - Tỉ lệ 9:16, 16:9, 1:1, 4:5. Xuất 720p hoặc 1080p.
 - Phím tắt máy tính: Space (phát), S (chia), Delete (xóa), mũi tên (tua), Ctrl+Z (hoàn tác).
 

@@ -36,7 +36,8 @@
   </section>
   <section id="right">
     <div id="stage"><canvas id="cv"></canvas>
-      <div id="empty"><div><button class="big" id="bigAdd">+</button><b>Thêm video / ảnh để bắt đầu</b><span>Hoặc mở dự án AI đã dựng từ Studio</span></div></div>
+      <div id="cmpBar" hidden><button class="btn sm" id="bOrig" title="Giữ để xem ảnh gốc">Giữ xem gốc</button><button class="btn sm" id="bSplitV" title="Chia đôi trước/sau, kéo để so sánh">Trước | Sau</button></div>
+      <div id="aiBusy" hidden></div><div id="empty"><div><button class="big" id="bigAdd">+</button><b>Thêm video / ảnh để bắt đầu</b><span>Hoặc mở dự án AI đã dựng từ Studio</span></div></div>
     </div>
     <div id="ctl"><button class="btn sm gh" id="bBack">−1s</button><button class="btn pri play" id="bPlay">Phát</button><button class="btn sm gh" id="bFwd">+1s</button><span id="time">0:00.0 / 0:00.0</span><button class="btn sm gh" id="bLite" title="Giảm độ phân giải xem trước cho máy yếu">⚡ Xem nhẹ</button></div>
   </section>
@@ -54,6 +55,7 @@
 <input type="file" id="fTxt" accept=".txt,.srt,text/plain" hidden>
 <div class="modal" id="md"><div class="card" id="mdc"></div></div>
 <div id="toast"></div>
+<script src="beauty.js"></script>
 <script src="editor.js"></script>
 </body>
 </html>
