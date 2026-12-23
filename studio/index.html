@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff7fb">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Studio ND94">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -14,34 +14,27 @@
 <title>Studio ND94</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=Oswald:wght@500;700&family=Montserrat:wght@700;800&family=Playfair+Display:wght@700;800&family=Dancing+Script:wght@700&display=swap">
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="anh/chinh-anh.css">
+<link rel="stylesheet" href="luong.css">
 </head>
 <body>
 <div id="garland"></div><div id="snow"><i style="left:4%;animation-duration:14s;animation-delay:-3s;font-size:12px">❄</i><i style="left:15%;animation-duration:18s;animation-delay:-9s;font-size:16px">✦</i><i style="left:27%;animation-duration:16s;animation-delay:-1s;font-size:11px">❄</i><i style="left:39%;animation-duration:21s;animation-delay:-12s;font-size:14px">✧</i><i style="left:52%;animation-duration:15s;animation-delay:-6s;font-size:13px">❄</i><i style="left:63%;animation-duration:19s;animation-delay:-2s;font-size:17px">✦</i><i style="left:74%;animation-duration:17s;animation-delay:-10s;font-size:12px">❄</i><i style="left:85%;animation-duration:22s;animation-delay:-5s;font-size:15px">✧</i><i style="left:93%;animation-duration:16s;animation-delay:-13s;font-size:11px">❄</i><i style="left:33%;animation-duration:24s;animation-delay:-17s;font-size:10px">✦</i></div>
 <div id="app">
   <aside id="side">
-    <div class="brand"><span class="logo"></span><b>Studio ND94</b><small>v2</small><button class="ib" data-act="side-close" title="Thu gọn"></button></div>
-    <nav id="nav">
-      <a data-go="home" data-ic="home">Trang chủ</a>
-      <a data-go="branch" data-ic="branch">Nhánh dữ liệu</a>
-      <a data-go="fx" data-ic="cube">Kho hiệu ứng của tôi</a>
-      <a data-go="social" data-ic="share">Mạng xã hội <em>PRO</em></a>
-      <a data-go="analyze" data-ic="chart">Phân tích kênh <em>PRO</em></a>
-      <a data-go="integ" data-ic="plug">Tích hợp <em>PRO</em></a>
-      <a data-go="mktpl" data-ic="spark">Tạo mẫu từ video <em>PRO</em></a>
-      <a href="https://claude.ai/artifact/83DmD8jYSXXLSCiJGof7or" target="_blank" rel="noopener" data-ic="cube">Xưởng ảnh thời trang ↗</a>
+    <a class="brand" data-go="home" href="#home"><span class="logo"></span><b>Studio ND94</b></a>
+    <label class="nhanh"><span>Đang làm cho</span><select id="brSel"></select></label>
+    <nav id="nav" aria-label="Mục chính">
+      <a data-go="home" href="#home" data-ic="home"><span>Hôm nay</span></a>
+      <a data-go="anh" href="#anh" data-ic="img"><span>Ảnh</span></a>
+      <a data-go="video" href="#video" data-ic="video"><span>Video</span></a>
+      <a data-go="duyet" href="#duyet" data-ic="check"><span>Duyệt</span><em data-dem hidden></em></a>
+      <a data-go="dang" href="#dang/plan" data-ic="share"><span>Đăng bài</span></a>
+      <hr>
+      <a data-go="kho" href="#kho/sp" data-ic="cube"><span>Kho mẫu</span></a>
+      <a data-go="caidat" href="#branch" data-ic="gear"><span>Cài đặt</span></a>
     </nav>
-    <label class="search"><span data-ic="search"></span><input id="vSearch" placeholder="Tìm video..."></label>
-    <div class="vhead"><span>VIDEO CỦA BẠN</span><b id="vCount">0</b></div>
-    <div id="vList"></div>
-    <div class="disk"><div><span>Ổ đĩa</span><b id="diskTxt">…</b></div><i><u id="diskBar"></u></i></div>
-    <div class="xmas">🎄 Giáng sinh an lành · Studio ND94</div>
-    <label class="bgrun"><input type="checkbox" id="bgRun"><span class="tg"></span>Luôn chạy nền</label>
   </aside>
-  <div id="scrim" data-act="side-close"></div>
-  <main id="main">
-    <div id="mtop"><button class="ib" data-act="side-open" data-ic="menu"></button><span class="logo"></span><b>Studio ND94</b><span style="flex:1"></span><a class="btn sm" href="../" title="Mở app dựng video">Mở app dựng</a></div>
-    <div id="view"></div>
-  </main>
+  <main id="main"><nav id="sub" aria-label="Trang trong mục" hidden></nav><div id="view"></div></main>
 </div>
 <div id="modal"></div>
 <div id="toast"></div>
@@ -53,6 +46,12 @@
 <input type="file" id="fPack" accept="application/json,.json" hidden>
 <input type="file" id="fKnow" accept=".txt,.md,.csv,.json,.srt,text/plain,application/json" multiple hidden>
 <input type="file" id="fJson" accept="application/json,.json" hidden>
+<script src="anh/nen.js"></script>
+<script src="anh/may-anh.js"></script>
+<script src="anh/nhan-dien.js"></script>
+<script src="anh/bo-loc.js"></script>
+<script src="anh/chinh-anh.js"></script>
 <script src="studio.js"></script>
+<script src="luong.js"></script>
 </body>
 </html>

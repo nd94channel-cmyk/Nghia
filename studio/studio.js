@@ -15,7 +15,7 @@ const IDB=(()=>{let dbp;const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r
 const KV={async get(k,d){const r=await IDB.get('kv',k).catch(()=>null);return r?r.v:d},set:(k,v)=>IDB.put('kv',{id:k,v})};
 
 /* ---------- icon ---------- */
-const IC={branch:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',chart:'<path d="M5 20V10M10 20V5M15 20v-7M20 20V9"/>',plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',side:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 5v14"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',cut:'<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/>',tpl:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',cc:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10.5a2 2 0 100 3M16 10.5a2 2 0 100 3"/>',brand:'<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1.2"/><circle cx="14" cy="9" r="1.2"/><circle cx="15.5" cy="13" r="1.2"/>',clip:'<path d="M15 7l-6.5 6.5a2 2 0 002.8 2.8L18 9.6a4 4 0 00-5.7-5.7L5.6 10.6a6 6 0 008.5 8.5L20 13"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',head:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dl:'<path d="M12 5v14M6 13l6 6 6-6"/>'};
+const IC={img:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 2.5-2.5L20 17M15.5 9h.1"/>',check:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.7L16 9.5"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',branch:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-6 3-11 6"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',share:'<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',chart:'<path d="M5 20V10M10 20V5M15 20v-7M20 20V9"/>',plug:'<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',side:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 5v14"/>',trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',cut:'<circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 17M8 15.5L20 7"/>',tpl:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/>',cc:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10.5a2 2 0 100 3M16 10.5a2 2 0 100 3"/>',brand:'<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1.2"/><circle cx="14" cy="9" r="1.2"/><circle cx="15.5" cy="13" r="1.2"/>',clip:'<path d="M15 7l-6.5 6.5a2 2 0 002.8 2.8L18 9.6a4 4 0 00-5.7-5.7L5.6 10.6a6 6 0 008.5 8.5L20 13"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',head:'<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',bell:'<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dl:'<path d="M12 5v14M6 13l6 6 6-6"/>'};
 const ic=(n,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[n]||''}</svg>`;
 const paintIcons=(root=document)=>root.querySelectorAll('[data-ic]').forEach(e=>{if(!e.dataset.icd){e.insertAdjacentHTML('afterbegin',ic(e.dataset.ic));e.dataset.icd=1}});
 
@@ -194,28 +194,44 @@ async function loadAll(){
 const saveKV=k=>KV.set(k,ST[{customTpl:'custom'}[k]||k]);
 
 /* ---------- sidebar ---------- */
-function renderSide(){
- const q=ST.vq.toLowerCase(),L=ST.projects.filter(p=>!q||p.name.toLowerCase().includes(q));
+function renderSide(){const box=$('#vList');if(!box)return;
+ const q=ST.vq.toLowerCase(),L=HK.phim().filter(p=>!q||p.name.toLowerCase().includes(q));
  const jobsOnly=Object.values(ST.jobs).filter(j=>!j.done&&!ST.projects.some(p=>p.id===j.pid));
- $('#vCount').textContent=ST.projects.length;
- $('#vList').innerHTML=jobsOnly.map(j=>`<div class="vi" data-job="${j.pid}" data-act="job-show"><div class="th" style="background-image:url(${j.files[0].thumb||''})"></div><div class="tx"><b>${esc(j.name)}</b><span class="run" id="sj-${j.pid}">AI đang dựng… ${j.pct||0}%</span></div></div>`).join('')+
- L.map(p=>`<div class="vi" data-pid="${p.id}"><div class="th" style="background-image:url(${p.thumb||''})"></div><div class="tx"><b>${esc(p.name)}</b><span class="${p.status==='done'?'ok':''}">${p.status==='done'?'✓ Đã xuất · ':''}${ago(p.updated||p.created)} · ${fmtT(p.dur)}</span></div><button class="ib del" data-act="proj-del" data-ic="trash" title="Xoá"></button><a class="btn sm" href="${EDITOR}?p=${p.id}">Edit</a></div>`).join('')||
- '<div class="note" style="padding:8px 6px">Chưa có video. Thêm video quay thô ở Trang chủ.</div>';
- paintIcons($('#vList'));disk()}
+ $('#vCount').textContent=HK.phim().length;
+ box.innerHTML=jobsOnly.map(j=>`<article class="vt" data-job="${j.pid}" data-act="job-show"><div class="im" style="background-image:url(${j.files[0].thumb||''})"></div><div class="vb"><b>${esc(j.name)}</b><span class="note" id="sj-${j.pid}">Đang dựng ${j.pct||0}%</span></div></article>`).join('');
+ box.append(...L.map(HK.theVideo));if(!box.childNodes.length)box.innerHTML='<p class="note">Chưa có video nào.</p>'}
 function renderSideJob(j){const e=document.getElementById('sj-'+j.pid);if(e)e.textContent=j.done?'Xong — bấm để mở':`AI đang dựng… ${j.pct}%`}
-async function disk(){try{const e=await navigator.storage.estimate();const free=(e.quota-e.usage)/1073741824;$('#diskTxt').textContent='còn '+free.toFixed(1).replace('.',',')+' GB';$('#diskBar').style.width=clamp(e.usage/e.quota*100,1,100)+'%'}catch(_){$('#diskTxt').textContent='—'}}
+async function disk(){if(!$('#diskTxt'))return;try{const e=await navigator.storage.estimate();const free=(e.quota-e.usage)/1073741824;$('#diskTxt').textContent='còn '+free.toFixed(1).replace('.',',')+' GB';$('#diskBar').style.width=clamp(e.usage/e.quota*100,1,100)+'%'}catch(_){$('#diskTxt').textContent='—'}}
 
 /* ---------- định tuyến ---------- */
 function go(v){location.hash=v}
-function route(){const h=location.hash.slice(1)||'home';const[v,arg]=h.split('/');ST.view=v;ST.arg=arg;$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.go===v||(v==='setup'&&a.dataset.go==='home')||(v==='report'&&a.dataset.go==='analyze')||(v==='sched'&&a.dataset.go==='social')));$('#app').classList.remove('open');render();$('#main').scrollTop=0}
-function render(){const V={home:vHome,setup:vSetup,fx:vFx,social:vSocial,analyze:vAnalyze,report:vReport,integ:vInteg,mktpl:vMktpl,branch:vBranch,sched:vSched}[ST.view]||vHome;$('#view').innerHTML=V();paintIcons($('#view'));afterRender()}
+// Mỗi mục lớn gồm vài trang con; địa chỉ cũ (#fx, #social, #branch…) vẫn mở đúng chỗ
+const SEC={home:[],anh:[['anh','Chỉnh ảnh'],['taoanh','Tạo ảnh AI']],video:[],duyet:[],
+ dang:[['dang/plan','Kế hoạch'],['dang/cal','Lịch đăng'],['dang/hist','Đã đăng'],['analyze','Phân tích kênh']],
+ kho:[['kho/sp','Sản phẩm'],['kho/phongcach','Phong cách'],['kho/anh','Ảnh cho AI'],['kho/mau','Mẫu video'],['kho/thuonghieu','Thương hiệu'],['kho/nhac','Nhạc']],
+ caidat:[['branch','Hồ sơ nhánh'],['caidat/taikhoan','Tài khoản đăng'],['caidat','Ứng dụng, thư mục'],['integ','Kết nối, sao lưu']]};
+const THUOC={taoanh:'anh',setup:'video',sched:'dang',report:'dang',analyze:'dang',social:'dang',mktpl:'kho',fx:'kho',branch:'caidat',integ:'caidat'};
+const CU={fx:'kho/mau',social:'dang/plan',kho:'kho/sp',dang:'dang/plan'};
+const V={video:vVideo,setup:vSetup,'dang/plan':()=>soPlan(),'dang/cal':()=>soCal(),'dang/hist':()=>soHist(),analyze:vAnalyze,report:vReport,integ:vInteg,mktpl:vMktpl,branch:vBranch,sched:vSched,
+ 'kho/mau':()=>fxMau(),'kho/thuonghieu':()=>fxBrand()+fxPresets(),'kho/nhac':()=>fxMusic(),'caidat/taikhoan':()=>soCh()};
+const HK={dongBo(){},theVideo(){},phim:()=>ST.projects,hocMau(){},quenMau(){}};// luong.js gắn vào
+function route(){let h=location.hash.slice(1)||'home';h=CU[h]||h;const[v,arg]=h.split('/');ST.view=v;ST.arg=arg;if(h==='kho/thuonghieu')BR=null;
+ $('#app').classList.remove('open');render();$('#main').scrollTop=0}
+function render(){HK.dongBo();const sec=SEC[ST.view]?ST.view:THUOC[ST.view]||'home',key=ST.view+(ST.arg?'/'+ST.arg:''),f=V[key]||V[ST.view]||V.home,o=f();
+ $$('[data-go]').forEach(a=>{const on=a.dataset.go===sec;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ $('#app').className=($('#app').classList.contains('open')?'open ':'')+'v-'+ST.view;
+ const tab=ST.view==='sched'?'dang/cal':ST.view==='report'?'analyze':ST.view==='mktpl'?'kho/mau':ST.view==='branch'?'branch':key;
+ $('#sub').innerHTML=SEC[sec].map(([k,l])=>`<a href="#${k}" class="${k===tab?'on':''}"${k===tab?' aria-current="page"':''}>${l}</a>`).join('');$('#sub').hidden=!SEC[sec].length;
+ const e=$('#view');if(o&&o.nodeType){if(e.firstChild!==o||e.childNodes.length>1)e.replaceChildren(o)}else e.innerHTML=o;paintIcons(e);afterRender()}
 function afterRender(){
  const dz=$('#drop');if(dz){['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',ev=>{const f=ev.dataTransfer.files;if(ST.view==='mktpl')mkFile(f[0]);else addVideos(f,ST.mode==='short')})}
  document.querySelectorAll('.sq').forEach(x=>{x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();slotSave(x)}};x.onchange=()=>slotSave(x)});
  const pr=$('#prompt');if(pr)pr.oninput=()=>ST.prompt=pr.value;
  const tq=$('#tplQ');if(tq)tq.oninput=()=>{ST.q=tq.value;$('#tgrid').innerHTML=tplCards()};
  const trs=$('#trans');if(trs)trs.oninput=()=>ST.set.transcript=trs.value;
- if(ST.view==='fx'&&ST.fxTab==='brand')brandBind();
+ if(ST.view==='kho'&&ST.arg==='thuonghieu')brandBind();
+ const vs=$('#vSearch');if(vs){vs.oninput=e=>{ST.vq=e.target.value;renderSide()};renderSide()}
+ const bg=$('#bgRun');if(bg)KV.get('bgRun',false).then(v=>bg.checked=v);disk();
  $$('[data-mood]').forEach(e=>e.onchange=()=>{ST.music[+e.dataset.mood].mood=e.value;KV.set('musicLib',ST.music)});$$('[data-mbr]').forEach(e=>e.onchange=()=>{ST.music[+e.dataset.mbr].branch=e.value;KV.set('musicLib',ST.music);render()});
 }
 
@@ -229,28 +245,27 @@ function tplCard(t){const b=ST.brand&&t.mine?ST.brand:null,g=b?b.grad:t.grad,f=b
  `${PERSON}${t.label?`<span class="lb" style="background:${t.acc};color:#111">${esc(t.label)}</span>`:''}<div class="tt" style="background-image:linear-gradient(${g.join(',')});font-family:'${f}'">${esc(t.n.split(' ').slice(0,2).join(' '))}</div><span class="st" style="${sub}">phụ đề mẫu</span>`;
  return`<div class="tc ${ST.tplPicked&&ST.tpl===t.id?'on':''}" data-act="tpl" data-id="${t.id}"><span class="bd ${t.mine||t.custom?'mine':''}">${t.custom?'CỦA TÔI':t.tier}</span><span class="ck">✓</span>
  <div class="pv" style="background:linear-gradient(160deg,${t.bg[0]},${t.bg[1]})">${inner}</div><div class="mt"><b>${esc(t.n)}</b><span>${esc(t.d)}</span></div></div>`}
-function vHome(){const s=ST.set,short=ST.mode==='short';
+function vVideo(){const s=ST.set,short=ST.mode==='short';
  const files=ST.files.length?`<div class="files" style="margin-bottom:10px">${ST.files.map((f,i)=>`<div class="fi"><div class="th" style="background-image:url(${f.thumb})"></div><div><b>${esc(f.name)}</b><span>${f.image?'Ảnh · '+f.dur+'s':fmtT(f.dur)} · ${f.w}×${f.h}</span></div><button class="ib" data-act="file-del" data-i="${i}">✕</button></div>`).join('')}<button class="chip" data-act="pick">+ Thêm</button></div>`:'';
- return`<div class="hrow"><div><h1 class="t">Chào mừng đến Studio ND94</h1><p class="s">${short?'Thả 1 video dài (livestream, podcast, quay review) — AI tự cắt thành nhiều clip ngắn có chữ theo mẫu.':'Thêm video, viết mục đích, AI tự dựng xong. Chỉnh tay chỉ khi anh cần.'}</p></div>
- <div class="seg"><button class="${short?'':'on'}" data-act="mode" data-m="edit">${ic('spark',15)} Edit video</button><button class="${short?'on':''}" data-act="mode" data-m="short">${ic('cut',15)} Cắt clip ngắn</button></div></div>
- <div class="card">${brChips()}${files}
-  ${ST.files.length?'':`<div class="drop" id="drop" data-act="pick"><div><div class="pl">+</div><b>${short?'Thêm video dài':'Thêm video'}</b><small>Kéo thả video và ảnh vào đây, hoặc bấm để chọn (mp4, mov, jpg, png…)</small></div></div>`}
+ return`<div class="hrow"><h1 class="t">Dựng video</h1>
+ <div class="seg"><button class="${short?'':'on'}" data-act="mode" data-m="edit">Dựng từ video quay</button><button class="${short?'on':''}" data-act="mode" data-m="short">Cắt clip ngắn</button></div></div>
+ <div class="card">${files}
+  ${ST.files.length?'':`<div class="drop" id="drop" data-act="pick"><div><div class="pl">+</div><b>${short?'Thả một video dài vào đây':'Thả video, ảnh vào đây'}</b><small>${short?'AI tìm đoạn nói liền mạch rồi cắt thành nhiều clip.':'Hoặc bấm để chọn. AI cắt khoảng lặng, thêm chữ, nhạc và lời kêu gọi.'}</small></div></div>`}
   <div class="row" style="margin:12px 2px 4px"><span class="lbl">Khung edit</span><div class="chips">${[['auto','Tự nhận theo video'],['9:16','▯ 9:16 dọc'],['16:9','▭ 16:9 ngang']].map(([k,l])=>`<button class="chip ${ST.ratio===k?'on':''}" data-act="ratio" data-r="${k}">${l}</button>`).join('')}</div></div>
   ${short?`<div class="row" style="margin:10px 2px"><span class="lbl">Mỗi clip</span><div class="chips">${[15,30,45,60].map(v=>`<button class="chip ${s.shortLen===v?'on':''}" data-act="slen" data-v="${v}">${v}s</button>`).join('')}</div><span class="lbl" style="margin-left:8px">Tối đa</span><div class="chips">${[3,5,8].map(v=>`<button class="chip ${s.shortMax===v?'on':''}" data-act="smax" data-v="${v}">${v} clip</button>`).join('')}</div></div>`:
   `<textarea class="ta" id="prompt" placeholder="Video này để làm gì? Viết tự nhiên, AI tự hiểu. Ví dụ: Giới thiệu mẫu sơ mi lụa mới về, giảm 30% cho 50 đơn đầu, kêu gọi inbox chọn size">${esc(ST.prompt)}</textarea>
   <details class="trd" ${s.transcript?'open':''}><summary>Lời thoại để AI làm phụ đề (không bắt buộc)</summary><textarea class="in" id="trans" rows="3" placeholder="Dán lời thoại / kịch bản, hoặc bấm 📎 chọn file .txt / .srt">${esc(s.transcript)}</textarea></details>`}
   <div class="row"><button class="ib" data-act="pick-txt" title="Đính kèm lời thoại (.txt)" style="background:var(--p2)">${ic('clip')}</button>
-  <button class="chip" data-act="go" data-v="fx">✦ Kho hiệu ứng của tôi${ST.brand?' · '+esc(ST.brand.name):''}</button><span class="sp"></span>
+  <span class="sp"></span>
   ${short?'':'<button class="btn ghost" data-act="ai-setup">Tuỳ chỉnh</button>'}<button class="btn pri" data-act="${short?'short-go':'ai-auto'}">${short?'Cắt clip →':'✦ AI dựng ngay'}</button></div>
-  ${short?'':`<div class="aiwho"><b>AI tự làm:</b> cắt khoảng lặng · chọn mẫu theo nhánh và mục đích · tiêu đề mở đầu · từ khoá bật lớn · zoom tạo nhịp · phụ đề (khi có lời thoại) · lọc màu · kêu gọi cuối video. Dựng xong anh chỉ cần bấm Xuất video, chỉnh tay khi cần.</div>`}
  </div>
- <div class="row" style="margin:24px 0 0"><b>Mẫu edit</b><span class="note">${ST.tplPicked?'Anh đã chọn: '+esc(T(ST.tpl).n)+' · <button class="lnk" data-act="tpl-auto">để AI tự chọn</button>':'AI tự chọn mẫu theo nhánh và mục đích. Bấm 1 mẫu nếu anh muốn chỉ định.'}</span></div>
- <div class="chips cats" style="margin:10px 0 10px">${CATS.map(([k,l])=>`<button class="chip ${ST.cat===k?'w':''}" data-act="cat" data-c="${k}">${l}</button>`).join('')}</div>
- <div class="row"><input class="in" id="tplQ" placeholder="Tìm mẫu..." value="${esc(ST.q)}" style="flex:1;height:38px;padding:0 12px"><button class="btn ghost" data-act="go" data-v="mktpl">${ic('up',15)} Tải mẫu edit lên</button></div>
- <div class="tgrid" id="tgrid">${tplCards()}</div>`}
+ <details class="card mau2" ${ST.moMau||ST.tplPicked?'open':''}><summary><b>Mẫu dựng:</b> ${ST.tplPicked?esc(T(ST.tpl).n):'AI tự chọn theo nhánh và mục đích'}</summary>${ST.tplPicked?'<button class="btn sm ghost" data-act="tpl-auto">Để AI tự chọn</button>':''}
+ <div class="chips cats" style="margin:12px 0 10px">${CATS.map(([k,l])=>`<button class="chip ${ST.cat===k?'w':''}" data-act="cat" data-c="${k}">${l}</button>`).join('')}</div>
+ <input class="in" id="tplQ" placeholder="Tìm mẫu" aria-label="Tìm mẫu" value="${esc(ST.q)}"><div class="tgrid" id="tgrid">${tplCards()}</div></details>
+ <div class="row dau"><h2 class="h2">Video của nhánh (<span id="vCount">0</span>)</h2><span class="sp"></span><input class="in tim" id="vSearch" placeholder="Tìm video" aria-label="Tìm video" value="${esc(ST.vq)}"><a class="btn sm ghost" href="${EDITOR}">Dựng tay từ đầu</a></div><div class="vgrid" id="vList"></div>`}
 
 /* ---------- Thiết lập trước khi AI edit ---------- */
-function vSetup(){if(!ST.files.length){setTimeout(()=>go('home'));return''}
+function vSetup(){if(!ST.files.length){setTimeout(()=>go('video'));return''}
  const s=ST.set,f=ST.files,tp=T(ST.tpl),tot=f.reduce((a,x)=>a+x.dur,0),r=ST.ratio==='auto'?((f[0].h||16)>(f[0].w||9)?'9:16':'16:9'):ST.ratio;
  const step=(icn,t,body)=>`<div class="st-i"><div class="st-ic">${ic(icn,16)}</div><div class="st-b"><h3>${t}</h3>${body}</div></div>`;
  return`<h1 class="t" style="text-align:center;margin-bottom:22px">Thiết lập trước khi AI edit</h1><div class="steps">
@@ -260,12 +275,11 @@ function vSetup(){if(!ST.files.length){setTimeout(()=>go('home'));return''}
  ${step('cc','Phụ đề',`<div class="box"><div class="r"><div style="flex:1"><div class="lbl">Phụ đề tiếng Việt</div><div class="big" style="font-size:15px">Dán lời thoại để AI chia dòng, khớp thời gian</div></div><label class="bgrun"><input type="checkbox" data-act="set" data-k="subs" ${s.subs?'checked':''}><span class="tg"></span></label></div>
   <div class="r" style="display:block"><textarea class="in" id="trans" rows="4" placeholder="Dán lời thoại (kịch bản) của video vào đây… hoặc bấm 📎 để chọn file .txt">${esc(s.transcript)}</textarea><div class="row" style="margin-top:6px"><button class="chip" data-act="pick-txt">${ic('clip',14)} Chọn file lời thoại</button><span class="note">Chưa có lời thoại thì AI vẫn dựng tiêu đề, từ khoá, zoom, kêu gọi.</span></div></div></div>`)}
  ${step('spark','Làm đẹp người trong video',`<div class="box"><div class="r"><div style="flex:1"><div class="big" style="font-size:15px">AI làm da, nét mặt và dáng nhẹ, tự nhiên</div><div class="note">Chỉnh lại được trong app dựng, tab Làm đẹp. Video chứng minh hiệu quả mỹ phẩm thì nên tắt.</div></div><label class="bgrun"><input type="checkbox" data-act="set" data-k="beauty" ${s.beauty?'checked':''}><span class="tg"></span></label></div></div>`)}
- ${step('tpl','Áp dụng mẫu edit',`<div class="box"><div class="r"><div class="vth" style="background:linear-gradient(160deg,${tp.bg[0]},${tp.bg[1]});display:grid;place-items:center;font:800 11px '${tp.font}';color:${tp.grad[1]};text-align:center;padding:4px">${esc(tp.label||'MẪU')}</div><div style="flex:1;min-width:0"><div class="big" style="font-size:15px">${esc(tp.n)}</div><div class="note">${esc(tp.d)}</div></div><button class="ib" data-act="go" data-v="home" title="Đổi mẫu">${ic('edit')}</button></div>
+ ${step('tpl','Áp dụng mẫu edit',`<div class="box"><div class="r"><div class="vth" style="background:linear-gradient(160deg,${tp.bg[0]},${tp.bg[1]});display:grid;place-items:center;font:800 11px '${tp.font}';color:${tp.grad[1]};text-align:center;padding:4px">${esc(tp.label||'MẪU')}</div><div style="flex:1;min-width:0"><div class="big" style="font-size:15px">${esc(tp.n)}</div><div class="note">${esc(tp.d)}</div></div><button class="ib" data-act="go" data-v="video" title="Đổi mẫu">${ic('edit')}</button></div>
   <div class="r"><div style="flex:1"><div class="lbl">Mức độ hiệu ứng</div><div class="big" style="font-size:15px">${s.level==='nhieu'?'Nhiều — chữ nhấn, zoom dày hơn':'Vừa — đúng theo mẫu'}</div><div class="note">${s.level==='nhieu'?'Tối đa 8 từ khoá bật lớn, zoom 4 cấp, nhịp cắt nhanh.':'Số chữ nhấn / hiệu ứng như video mẫu.'}</div></div><div class="seg"><button class="${s.level==='vua'?'on':''}" data-act="lvl" data-v="vua">Vừa</button><button class="${s.level==='nhieu'?'on':''}" data-act="lvl" data-v="nhieu">Nhiều</button></div></div></div>`)}
- ${step('brand','Thương hiệu',`<div class="box"><div class="r"><div style="flex:1"><div class="big" style="font-size:15px">${ST.brand?'Dùng bộ nhận diện "'+esc(ST.brand.name)+'"':'Chưa có bộ nhận diện'}</div><div class="note">${ST.brand?'Font, màu tiêu đề, kiểu phụ đề theo thương hiệu thay cho màu của mẫu.':'Tạo ở Kho hiệu ứng của tôi → Thương hiệu.'}</div></div>${ST.brand?`<label class="bgrun"><input type="checkbox" data-act="set" data-k="useBrand" ${s.useBrand?'checked':''}><span class="tg"></span></label>`:`<button class="chip" data-act="go" data-v="fx">Tạo</button>`}</div></div>`)}
+ ${step('brand','Thương hiệu',`<div class="box"><div class="r"><div style="flex:1"><div class="big" style="font-size:15px">${ST.brand?'Dùng bộ nhận diện "'+esc(ST.brand.name)+'"':'Chưa có bộ nhận diện'}</div><div class="note">${ST.brand?'Font, màu tiêu đề, kiểu phụ đề theo thương hiệu thay cho màu của mẫu.':'Tạo ở Kho mẫu, Thương hiệu.'}</div></div>${ST.brand?`<label class="bgrun"><input type="checkbox" data-act="set" data-k="useBrand" ${s.useBrand?'checked':''}><span class="tg"></span></label>`:`<button class="chip" data-act="go" data-v="kho/thuonghieu">Tạo</button>`}</div></div>`)}
  ${ST.prompt?step('spark','Yêu cầu của bạn',`<div class="hint">${esc(ST.prompt)}</div>`):''}
  </div><div class="bottom steps"><button class="btn ghost" data-act="skip">Bỏ qua — tự chỉnh tay</button><button class="btn pri" data-act="ai-go">AI edit →</button></div>`}
-function brChips(){const c=curBranch();return`<div class="row brrow"><span class="lbl">Nhánh</span><div class="chips">${ST.branches.map(b=>`<button class="chip ${ST.branch===b.id?'on':''}" data-act="br-pick" data-id="${b.id}">${esc(b.name)}</button>`).join('')}<button class="chip" data-act="go" data-v="branch">+ Quản lý</button></div>${c?`<span class="note">${c.knowledge.length} tài liệu · ${c.products.length} sản phẩm · ${c.tags.length} hashtag</span>`:''}</div>`}
 const aiListHtml=a=>(a.done?`<div class="ail"><b>AI đã làm</b>${a.done.map(x=>`<div>✓ ${esc(x)}</div>`).join('')}</div>`:'')+(a.tips&&a.tips.length?`<div class="ail tip"><b>Gợi ý cho anh</b>${a.tips.map(x=>`<div>• ${esc(x)}</div>`).join('')}</div>`:'');
 async function startAuto(){if(!ST.files.length){toast('Thêm video trước');$('#fVid').click();return}
  const br=curBranch(),brief=(($('#prompt')||{}).value??ST.prompt).trim(),tr=(($('#trans')||{}).value??ST.set.transcript).trim();
@@ -273,10 +287,10 @@ async function startAuto(){if(!ST.files.length){toast('Thêm video trước');$(
  const name=sb.P.title||ST.files[0].name.replace(/\.[^.]+$/,'');
  const job={files:ST.files,ratio:ST.ratio,tpl,autoCut:true,level:sb.purpose==='sale'||sb.P.kws.length>2?'nhieu':'vua',subs:!!tr,transcript:tr,useBrand:!!brandObj,brandObj,prompt:brief,sb,branch:br?br.id:'',branchName:br?br.name:'',purpose:sb.purposeName,name,music:pickMusic(sb.purpose,br)};
  ST.files=[];ST.prompt='';ST.set.transcript='';ST.tplPicked=false;render();runJob(job)}
-function vSched(){setTimeout(()=>{const pr=P_(ST.arg);if(pr&&pr.outBlobId)schedForm(ST.arg);else toast('Chưa thấy video đã xuất')},60);ST.soTab='out';return vSocial()}
+function vSched(){setTimeout(()=>{const pr=P_(ST.arg);if(pr&&pr.outBlobId)schedForm(ST.arg);else toast('Chưa thấy video đã xuất')},60);return soCal()}
 async function startAI(){const name=ST.files[0].name.replace(/\.[^.]+$/,'');KV.set('setupPref',{autoCut:ST.set.autoCut,level:ST.set.level,subs:ST.set.subs,useBrand:ST.set.useBrand,beauty:ST.set.beauty,shortLen:ST.set.shortLen,shortMax:ST.set.shortMax});
  const br=curBranch(),sb=smartBrief(ST.prompt,br);const job={files:ST.files,ratio:ST.ratio,tpl:ST.tpl,autoCut:ST.set.autoCut,level:ST.set.level,subs:ST.set.subs,transcript:ST.set.transcript,useBrand:ST.set.useBrand,beauty:ST.set.beauty,prompt:ST.prompt,sb,branch:br?br.id:'',branchName:br?br.name:'',purpose:sb.purposeName,name:sb.P.title||name};
- ST.files=[];ST.prompt='';ST.set.transcript='';go('home');runJob(job)}
+ ST.files=[];ST.prompt='';ST.set.transcript='';go('video');runJob(job)}
 async function skipAI(){const f=ST.files;let id=1;const media=[],clips=[];
  for(const x of f){const blobId=uidS('b');await IDB.put('blobs',{id:blobId,blob:x.file});const m={id:id++,type:'video',name:x.name,blobId,dur:x.dur};media.push(m);clips.push({id:id++,mid:m.id,type:'video',in:0,out:x.dur,dur:3,speed:1,filter:'none',vol:1,fit:'cover'})}
  const ratio=ST.ratio==='auto'?((f[0].h||16)>(f[0].w||9)?'9:16':'16:9'):ST.ratio,pid=uidS('p');
@@ -288,9 +302,9 @@ async function startShort(){const f=ST.files[0];if(!f)return toast('Thêm 1 vide
  if(!segs||!segs.length){segs=[];for(let a=0;a<f.dur;a+=L)segs.push([a,Math.min(f.dur,a+L)])}
  const groups=[];let cur=[],acc=0;for(const s of segs){cur.push(s);acc+=s[1]-s[0];if(acc>=L*.9){groups.push(cur);cur=[];acc=0;if(groups.length>=N)break}}if(cur.length&&acc>=L*.5&&groups.length<N)groups.push(cur);
  closeModal();if(!groups.length)return toast('Video quá ngắn để cắt clip');
- ST.files=[];go('home');
+ ST.files=[];go('video');
  for(let i=0;i<groups.length;i++){await runJob({files:[f],segs:[groups[i]],ratio:ST.ratio,tpl:ST.tpl,autoCut:true,level:ST.set.level,subs:false,transcript:'',useBrand:ST.set.useBrand,prompt:'',name:`${base} · Clip ${i+1}`,hookName:`Phần ${i+1}`,hidden:i>0})}
- toast(`Đã cắt ${groups.length} clip, xem ở mục Video của bạn`)}
+ toast(`Đã cắt ${groups.length} clip, xem ở mục Video`)}
 
 /* ---------- AI hiểu mục đích video (dựng tự động) ---------- */
 const PURPOSE=[
@@ -328,7 +342,7 @@ function aiReport(job,p,tp,brand,texts,total,raw){const done=[],tips=[],subs=tex
  if(!subs)tips.push('Chưa có phụ đề vì chưa có lời thoại. Dán lời thoại hoặc file .srt (xuất từ CapCut) ở ô "Lời thoại" là AI tự thêm.');
  if(total>60)tips.push('Video dài hơn 60 giây: nên dùng "Cắt clip ngắn" để ra nhiều clip cho TikTok/Reels.');
  if(p.clips.some(c=>c.out-c.in>7))tips.push('Có đoạn quay liền khá dài: có thể chèn cảnh trám (ảnh/clip sản phẩm) ở tab Cảnh trám.');
- if(!job.music)tips.push('Chưa có nhạc nền: thêm file nhạc vào Kho hiệu ứng → Kho nhạc để lần sau AI tự chèn, hoặc chọn nhạc trend ngay trong TikTok khi đăng.');
+ if(!job.music)tips.push('Chưa có nhạc nền: thêm file nhạc vào Kho mẫu, Nhạc để lần sau AI tự chèn, hoặc chọn nhạc trend ngay trong TikTok khi đăng.');
  const tr=ST.trend.find(t=>(MOOD_OF[job.sb&&job.sb.purpose]||[]).includes(t.mood))||ST.trend[0];if(tr)tips.push(`Nhạc trend gợi ý khi đăng TikTok: "${tr.name}".`);
  return{done,tips}}
 
@@ -362,8 +376,8 @@ function vBranchOne(b){const f=(k,l,ph,rows)=>`<label class="fl"><span>${l}</spa
   ${f('products','Sản phẩm chủ lực (mỗi dòng 1 món)','Sơ mi lụa\nChân váy bút chì',4)}${f('ctas','Câu kêu gọi hay dùng (mỗi dòng 1 câu)','',4)}
   ${f('banned','Từ/ý không được dùng (mỗi dòng 1 cụm)','fake\nrẻ nhất',3)}
  </div>
- <div class="lbl" style="margin:14px 0 6px">Học phong cách từ kênh mẫu</div><div class="ckl">${ST.styles.map(s=>`<label><input type="checkbox" data-bs="${s.id}" ${b.styleIds.includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')||'<span class="note">Chưa có kênh mẫu. Thêm ở Mạng xã hội → Học phong cách, hoặc nạp caption bên dưới.</span>'}</div>
- <div class="lbl" style="margin:14px 0 6px">Tài khoản đăng của nhánh</div><div class="ckl">${ST.channels.map(c=>`<label><input type="checkbox" data-bc="${c.id}" ${b.channelIds.includes(c.id)?'checked':''}>${esc(c.name)} · ${PLAT[c.platform][0]}</label>`).join('')||'<span class="note">Chưa liên kết tài khoản nào (Mạng xã hội → Tài khoản liên kết).</span>'}</div>
+ <div class="lbl" style="margin:14px 0 6px">Học phong cách từ kênh mẫu</div><div class="ckl">${ST.styles.map(s=>`<label><input type="checkbox" data-bs="${s.id}" ${b.styleIds.includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')||'<span class="note">Chưa có kênh mẫu. Thêm ở Kho mẫu, Phong cách, hoặc nạp caption bên dưới.</span>'}</div>
+ <div class="lbl" style="margin:14px 0 6px">Tài khoản đăng của nhánh</div><div class="ckl">${ST.channels.map(c=>`<label><input type="checkbox" data-bc="${c.id}" ${b.channelIds.includes(c.id)?'checked':''}>${esc(c.name)} · ${PLAT[c.platform][0]}</label>`).join('')||'<span class="note">Chưa liên kết tài khoản nào (Cài đặt, Tài khoản đăng).</span>'}</div>
  <div class="row" style="margin-top:14px"><button class="btn ghost red" data-act="br-del" data-id="${b.id}">Xoá nhánh</button><span class="sp"></span><button class="btn ghost" data-act="br-export" data-id="${b.id}">Xuất gói nhánh</button><button class="btn pri" data-act="br-save" data-id="${b.id}">Lưu hồ sơ</button></div></div>
  <div class="card" style="margin-top:14px"><div class="row"><h3 class="h3" style="margin:0">Dữ liệu đã nạp</h3><span class="sp"></span><button class="btn sm ghost" data-act="kn-paste" data-id="${b.id}">Dán dữ liệu</button><button class="btn sm ghost" data-act="kn-file" data-id="${b.id}">Tải file</button><button class="btn sm pri" data-act="kn-learn" data-id="${b.id}">✦ AI học từ dữ liệu</button></div>
  <p class="note">Nạp caption đã đăng, mô tả sản phẩm, bảng giá, quy định thương hiệu, kịch bản cũ (.txt .md .csv .json hoặc dán). AI rút ra sản phẩm, câu kêu gọi, hashtag, cách xưng hô và học phong cách viết.</p>
@@ -461,11 +475,12 @@ function aiPlan(days=7){const br=curBranch();const base=new Date();base.setHours
  const rows=[];for(let i=0;i<days;i++){const d=new Date(base);d.setDate(base.getDate()+i);const[pu,tp]=mix[i%mix.length],p=prods[i%prods.length];
   const r={id:uidS('pl'),date:d.toISOString().slice(0,10),time:hours[i%hours.length],branch:br?br.id:'',ch:br?br.channelIds.slice():[],purpose:pu,topic:tp.replace('{p}',p.toLowerCase()).replace(/^./,c=>c.toUpperCase()),status:'review',seed:i,music:'',pid:''};
   const tr=ST.trend.find(t=>!t.mood||(MOOD_OF[pu]||[]).includes(t.mood));if(tr)r.music=tr.name;r.caption=planCaption(r,br);rows.push(r)}
- ST.plan.push(...rows);KV.set('plan',ST.plan);ST.soTab='plan';render();toast(`AI đã soạn ${days} bài cho nhánh ${br?br.name:''}, chờ anh duyệt`)}
+ ST.plan.push(...rows);KV.set('plan',ST.plan);go('duyet/bai');render();toast(`AI đã soạn ${days} bài cho nhánh ${br?br.name:''}, chờ anh duyệt`)}
 function mediaOf(r){return(r.media||[]).map(x=>x.kind==='project'?(p=>p&&{...x,name:p.name,thumb:p.thumb,type:'video',ready:!!p.outBlobId,pid:p.id})(P_(x.id)):(m=>m&&{...x,name:m.name,thumb:m.thumb,type:m.type,ready:true,blobId:m.blobId})(ST.media.find(m=>m.id===x.id))).filter(Boolean)}
-function soPlan(){const L=ST.plan.filter(r=>!ST.planF||r.status===ST.planF).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- return`<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><div class="chips">${[['','Tất cả'],...Object.entries(PST).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${(ST.planF||'')===k?'on':''}" data-act="pl-f" data-v="${k}">${l} ${k?'('+ST.plan.filter(r=>r.status===k).length+')':''}</button>`).join('')}</div><span class="sp"></span>
- <button class="btn ghost" data-act="pl-csv">Xuất Excel (CSV)</button><button class="btn ghost" data-act="pl-okall">Duyệt tất cả</button><button class="btn pri" data-act="pl-new">✦ AI hỗ trợ soạn bài</button></div>
+const planN=()=>ST.plan.filter(r=>!r.branch||r.branch===ST.branch);
+function soPlan(chi){const L=planN().filter(r=>chi?r.status===chi:!ST.planF||r.status===ST.planF).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ return`<div class="row" style="margin-bottom:12px;flex-wrap:wrap"><div class="chips" ${chi?'hidden':''}>${[['','Tất cả'],...Object.entries(PST).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${(ST.planF||'')===k?'on':''}" data-act="pl-f" data-v="${k}">${l} ${k?'('+planN().filter(r=>r.status===k).length+')':''}</button>`).join('')}</div><span class="sp"></span>
+ ${chi?'<button class="btn ghost" data-act="pl-okall">Duyệt tất cả</button>':'<button class="btn ghost" data-act="pl-csv">Xuất Excel (CSV)</button><button class="btn ghost" data-act="pl-tuan">AI soạn 7 bài</button>'}<button class="btn pri" data-act="pl-new">Soạn bài</button></div>
  <div class="plt"><div class="plh"><span>Ngày đăng</span><span>Nội dung</span><span>Trạng thái</span><span></span></div>
  ${L.map(r=>{const b=ST.branches.find(x=>x.id===r.branch),iss=safety(r.caption,'facebook',{banned:b?b.banned:[]}),hi=iss.filter(i=>i.sev==='high').length,md=mediaOf(r);
   return`<div class="plr"><div><b>${new Date(r.date+'T00:00').toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'})}</b><span>${esc(r.time)}</span>${b?`<em>${esc(b.name)}</em>`:''}</div>
@@ -473,11 +488,11 @@ function soPlan(){const L=ST.plan.filter(r=>!ST.planF||r.status===ST.planF).sort
   ${md.length?`<div class="pmd">${md.map(m=>`<span class="pm" title="${esc(m.name)}" style="background-image:url(${m.thumb||''})">${m.type==='video'?'▶':''}${m.kind==='project'&&!m.ready?'<i>chưa xuất</i>':''}</span>`).join('')}</div>`:'<span class="note" style="color:var(--org)">Chưa gắn ảnh/video</span>'}
   <pre>${esc(r.caption)}</pre>${iss.length?`<span style="color:${hi?'var(--red)':'var(--org)'};font-size:12px">${hi?'⛔':'⚠'} ${esc(iss[0].msg)}</span>`:'<span style="color:var(--grn);font-size:12px">✓ An toàn</span>'}</div>
   <div><span class="pst" style="--c:${PST[r.status][1]}">${PST[r.status][0]}</span>${r.postId?'<div class="note">Đã hẹn giờ</div>':''}</div>
-  <div class="pla"><button class="btn sm ghost" data-act="pl-edit" data-id="${r.id}">Sửa</button><button class="btn sm ghost red" data-act="pl-del" data-id="${r.id}">Xoá</button>${r.status!=='ok'&&r.status!=='posted'?`<button class="btn sm pri" data-act="pl-ok" data-id="${r.id}" ${hi?'disabled title="Còn lỗi nghiêm trọng"':''}>Duyệt</button>`:''}${r.status==='ok'?`<button class="btn sm pri" data-act="pl-sched" data-id="${r.id}">${md.some(m=>m.kind==='project')?'Hẹn giờ đăng':'Đăng'}</button>`:''}</div></div>`}).join('')||'<div class="note" style="padding:14px">Chưa có bài. Bấm "✦ AI hỗ trợ soạn bài": anh chọn ngày, giờ, chủ đề, mục đích và ảnh/video, AI viết caption + hashtag để anh duyệt.</div>'}</div>`}
+  <div class="pla"><button class="btn sm ghost" data-act="pl-edit" data-id="${r.id}">Sửa</button><button class="btn sm ghost red" data-act="pl-del" data-id="${r.id}">Xoá</button>${r.status!=='ok'&&r.status!=='posted'?`<button class="btn sm pri" data-act="pl-ok" data-id="${r.id}" ${hi?'disabled title="Còn lỗi nghiêm trọng"':''}>Duyệt</button>`:''}${r.status==='ok'?`<button class="btn sm pri" data-act="pl-sched" data-id="${r.id}">${md.some(m=>m.kind==='project')?'Hẹn giờ đăng':'Đăng'}</button>`:''}</div></div>`}).join('')||'<div class="note" style="padding:14px">Chưa có bài nào ở đây. Bấm Soạn bài: chọn ngày, chủ đề, ảnh hoặc video, AI viết caption và hashtag.</div>'}</div>`}
 function planCompose(r0,fresh){const br=curBranch(),isNew=!r0||!!fresh;const d=new Date(Date.now()+864e5);
  const r=r0?JSON.parse(JSON.stringify(r0)):{id:uidS('pl'),date:d.toISOString().slice(0,10),time:'20:00',branch:br?br.id:'',ch:br?br.channelIds.slice():[],purpose:'product',topic:'',caption:'',status:'review',seed:0,music:'',media:[]};
  r.media=r.media||[];
- const vids=ST.projects,lib=ST.media;
+ const vids=HK.phim(),lib=ST.media.filter(x=>!x.branch||x.branch===ST.branch);
  const m=modal(`<h2>${isNew?'✦ AI hỗ trợ soạn bài':'Sửa bài'}</h2>
  <div class="fgrid"><label class="fl"><span>Ngày đăng</span><input class="in" type="date" id="pD" value="${r.date}"></label><label class="fl"><span>Giờ đăng</span><input class="in" type="time" id="pT" value="${r.time}"></label>
  <label class="fl"><span>Chủ đề</span><input class="in" id="pTp" value="${esc(r.topic)}" placeholder="VD: Sơ mi lụa trắng mới về, giảm 30% cuối tuần"></label>
@@ -500,7 +515,7 @@ function planCompose(r0,fresh){const br=curBranch(),isNew=!r0||!!fresh;const d=n
  $('#pFix').onclick=()=>{$('#pC').value=autoFix($('#pC').value,'facebook');chk()};
  if($('#pDel'))$('#pDel').onclick=async()=>{ST.plan=ST.plan.filter(x=>x.id!==r.id);await KV.set('plan',ST.plan);closeModal();render();toast('Đã xoá bài')};
  $('#pOk').onclick=async()=>{read();if(!r.topic)return toast('Nhập chủ đề');if(!r.caption.trim()){r.caption=planCaption(r,bOf())}
-  const i=ST.plan.findIndex(x=>x.id===r.id);if(i>=0)ST.plan[i]=r;else ST.plan.push(r);await KV.set('plan',ST.plan);ST.soTab='plan';closeModal();render();toast(isNew?'Đã lưu bài, chờ anh duyệt':'Đã lưu')}}
+  const i=ST.plan.findIndex(x=>x.id===r.id);if(i>=0)ST.plan[i]=r;else ST.plan.push(r);await KV.set('plan',ST.plan);closeModal();render();toast(isNew?'Đã lưu bài, duyệt ở mục Duyệt':'Đã lưu')}}
 let PC=null;
 async function addLibFiles(files){for(const f of files){const isV=f.type.startsWith('video'),info=isV?await probeVideo(f):await probeImage(f);const blobId=uidS('ml');await IDB.put('blobs',{id:blobId,blob:f});
   ST.media.unshift({id:blobId,blobId,name:f.name.replace(/\.[^.]+$/,''),type:isV?'video':'image',thumb:info.thumb,at:Date.now()});if(PC)PC.r.media.push({kind:'lib',id:blobId})}
@@ -518,9 +533,6 @@ function planCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const row
 /* ---------- Kho hiệu ứng của tôi ---------- */
 const defBrand=()=>({name:'Thương hiệu của tôi',label:'NHÃN',tFont:'Be Vietnam Pro',sFont:'Be Vietnam Pro',lFont:'Be Vietnam Pro',grad:['#d7ff3a','#8fd61f','#5cb82a'],sColor:'#ffffff',sStyle:'stroke'});
 let BR=null;
-function vFx(){const tabs=[['capcut','Mẫu kiểu CapCut'],['music','Kho nhạc'],['brand','Thương hiệu'],['mine','Mẫu của tôi'],['presets','Bộ đã lưu']];
- return`<h1 class="t">Kho hiệu ứng của tôi</h1><p class="s">Mẫu dựng kiểu CapCut, kho nhạc, bộ nhận diện và mẫu anh tự tạo. AI tự dùng khi dựng.</p>
- <div class="tabs">${tabs.map(([k,l])=>`<button class="${ST.fxTab===k?'on':''}" data-act="fxtab" data-v="${k}">${l}</button>`).join('')}</div>${ST.fxTab==='capcut'?fxCapcut():ST.fxTab==='music'?fxMusic():ST.fxTab==='brand'?fxBrand():ST.fxTab==='mine'?fxMine():fxPresets()}`}
 function fxBrand(){BR=BR||JSON.parse(JSON.stringify(ST.brand||defBrand()));const b=BR,sel=(k)=>`<select class="in" data-bk="${k}">${FONTS.map(f=>`<option ${b[k]===f?'selected':''}>${f}</option>`).join('')}</select>`;
  return`<div style="max-width:720px"><div class="bpv" id="bpv"></div>
  <div class="g3" style="margin-top:16px"><div><div class="lbl" style="margin-bottom:6px">Font tiêu đề</div>${sel('tFont')}</div><div><div class="lbl" style="margin-bottom:6px">Font chữ phụ</div>${sel('sFont')}</div><div><div class="lbl" style="margin-bottom:6px">Font nhãn</div>${sel('lFont')}</div></div>
@@ -532,6 +544,7 @@ function fxBrand(){BR=BR||JSON.parse(JSON.stringify(ST.brand||defBrand()));const
  <div style="border-top:1px solid var(--ln);padding-top:14px"><div class="lbl" style="margin-bottom:6px">Lưu bộ này để dùng lại cho video khác</div><div class="row"><input class="in" id="bName" value="${esc(b.name)}" style="flex:1"><button class="btn pri" data-act="brand-save">Lưu preset</button></div></div></div>`}
 function brandPv(){const b=BR,e=$('#bpv');if(!e)return;e.innerHTML=`<span class="lb" style="font-family:'${b.lFont}'">${esc(b.label||'NHÃN')}</span><div class="tt" style="font-family:'${b.tFont}';background-image:linear-gradient(${b.grad.join(',')})">TIÊU ĐỀ MẪU</div><div class="sb" style="font-family:'${b.sFont}';color:${b.sColor};${b.sStyle==='box'?'background:#000a;display:inline-block;padding:3px 10px;border-radius:6px':b.sStyle==='accent'?`background:${b.grad[2]};color:#111;display:inline-block;padding:3px 10px;border-radius:6px`:''}">Chữ phụ nghiêng</div>`}
 function brandBind(){brandPv();$$('[data-bk]').forEach(el=>el.oninput=()=>{BR[el.dataset.bk]=el.value;brandPv()});$$('[data-bg]').forEach(el=>el.oninput=()=>{BR.grad[+el.dataset.bg]=el.value;brandPv()});const n=$('#bName');n.oninput=()=>{BR.name=n.value;brandPv()}}
+function fxMau(){return fxMine()+fxCapcut()}
 function fxMine(){const L=ST.custom;return`<div class="row" style="margin-bottom:12px"><span class="note">${L.length} mẫu riêng — chỉ có trên máy này.</span><span class="sp"></span><button class="btn pri" data-act="go" data-v="mktpl">${ic('spark',15)} Tạo mẫu từ video</button></div><div class="tgrid">${L.map(t=>tplCard(t).replace('</div></div>',`</div><div class="row" style="padding:0 11px 11px"><button class="lnk red" data-act="tpl-del" data-id="${t.id}">Xoá</button></div></div>`)).join('')||'<div class="note">Chưa có mẫu riêng.</div>'}</div>`}
 function fxPresets(){return`<div class="list">${ST.brands.map(b=>`<div class="li"><div class="th" style="background:linear-gradient(${b.grad.join(',')})"></div><div class="tx"><b>${esc(b.name)}</b><span>${esc(b.tFont)} · ${esc(b.sFont)} · phụ đề ${({stroke:'viền đen',box:'hộp đen',accent:'nền nhấn'})[b.sStyle]||''}</span></div>${ST.brand&&ST.brand.name===b.name?'<span class="badge">Đang dùng</span>':`<button class="btn sm" data-act="brand-use" data-n="${esc(b.name)}">Dùng</button>`}<button class="btn sm ghost" data-act="brand-del" data-n="${esc(b.name)}">Xoá</button></div>`).join('')||'<div class="note">Chưa lưu bộ nào.</div>'}</div>`}
 
@@ -568,9 +581,6 @@ const dd=d=>String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padSt
 const GV='https://graph.facebook.com/v21.0/',GVV='https://graph-video.facebook.com/v21.0/';
 const isApi=c=>c&&c.platform==='facebook'&&c.mode==='api'&&c.pageId&&c.token;
 const connTxt=c=>isApi(c)?(c.ok?'✓ Đã kết nối API — đăng tự động':'Chưa kiểm tra kết nối'):c.loggedIn?'✓ Đã đăng nhập trên trình duyệt — Studio mở sẵn để đăng':'Chưa đăng nhập';
-function vSocial(){const tabs=[['plan','Kế hoạch nội dung'],['cal','Lịch đăng bài'],['ch','Tài khoản liên kết'],['style','Học phong cách'],['out','Video đã xuất'],['hist','Đã đăng']];
- return`<h1 class="t">Mạng xã hội</h1><p class="s">Liên kết tài khoản, AI viết nội dung + hashtag theo phong cách học từ kênh mẫu, tự kiểm tra quy tắc cộng đồng, hẹn giờ và đăng tự động.</p>
- <div class="tabs">${tabs.map(([k,l])=>`<button class="${ST.soTab===k?'on':''}" data-act="sotab" data-v="${k}">${l}</button>`).join('')}</div>${{plan:soPlan,cal:soCal,ch:soCh,style:soStyle,out:soOut,hist:soHist}[ST.soTab]()}`}
 const P_=id=>ST.projects.find(p=>p.id===id);
 const chDots=ids=>`<span class="dots">${ids.map(i=>{const c=ST.channels.find(x=>x.id===i);return c?`<i style="background:${PLAT[c.platform][1]}"></i>`:''}).join('')}</span>`;
 function soCal(){const ws=weekStart(ST.week),wait=ST.posts.filter(p=>p.status==='wait');const today=new Date();today.setHours(0,0,0,0);
@@ -703,8 +713,8 @@ async function slotSave(inp){const i=inp.dataset.slot,v=inp.value.trim();if(!v)r
  if(ST.styles.some(x=>(s.link&&x.link===s.link)||x.name.toLowerCase()===s.name.toLowerCase())){inp.value='';return toast('Kênh này đã có trong bảng')}
  ST.styles.push(s);await linkStyleBranch(s);await KV.set('styles',ST.styles);const y=window.scrollY;render();window.scrollTo(0,y);const nx=$('.sq');if(nx)nx.focus({preventScroll:true})}
 function soStyle(){return`${mixCard()}${soStyleList()}
- <div class="card" style="margin-top:14px"><div class="row" style="margin-bottom:8px"><h3 class="h3" style="margin:0">Ảnh và video để học phong cách dựng</h3><span class="sp"></span><button class="btn pri" data-act="ref-add">+ Thêm ảnh / video mẫu</button></div>
- <p class="note" style="margin-top:0">Tải ảnh chụp màn hình hoặc video mẫu anh thích, chọn kiểu dựng và ghi chú. AI đo màu chủ đạo, độ sáng, nhịp chuyển cảnh rồi tạo mẫu dựng riêng. Khi anh bấm "AI dựng ngay" ở nhánh đó, AI dùng mẫu này.</p>
+ <div class="card" style="margin-top:14px"><div class="row" style="margin-bottom:8px"><h3 class="h3" style="margin:0">Ảnh và video mẫu</h3><span class="sp"></span><button class="btn pri" data-act="ref-add">+ Thêm ảnh / video mẫu</button></div>
+ <p class="note" style="margin-top:0">Nạp một lần. Video học nhịp cắt và màu thành mẫu dựng riêng; phần Ảnh có thêm filter cùng tên trong nhóm Nhanh, Filter, Đã học.</p>
  <div class="rgrid">${ST.refs.map(r=>{const t=allTpl().find(x=>x.id===r.tplId),b=ST.branches.find(x=>x.id===r.branch);return`<div class="rc"><div class="rth">${r.files.slice(0,3).map(f=>`<span style="background-image:url(${f.thumb||''})">${f.type==='video'?'▶':''}</span>`).join('')}${r.files.length>3?`<span class="more">+${r.files.length-3}</span>`:''}</div>
   <b>${esc(r.name)}</b><div class="tgs">${(r.tags||[]).map(x=>`<i>${esc(x)}</i>`).join('')}${r.paceSel?`<i>Nhịp ${esc(r.paceSel.toLowerCase())}</i>`:''}${b?`<i>${esc(b.name)}</i>`:''}</div>
   ${r.res?`<div class="note"><i class="sw" style="background:${r.res.acc}"></i>Màu ${r.res.acc} · sáng ${Math.round(r.res.bright*100)}% · ${r.res.pace.toFixed(1).replace('.',',')} cảnh/10s</div>`:''}
@@ -771,7 +781,7 @@ function refForm(old){RF=old?{...old,files:old.files.slice(),newFiles:[]}:{id:ui
   for(const f of RF.newFiles){const blobId=uidS('rb');await IDB.put('blobs',{id:blobId,blob:f.file});r.files.push({blobId,type:f.type,thumb:f.thumb,name:f.name})}
   const an=[];for(const f of r.files){const b=await IDB.get('blobs',f.blobId);if(b)an.push(await analyzeFile(b.blob,f.type!=='video'))}
   r.res=mergeAnalysis(an,r.paceSel);const t=refTemplate(r);r.tplId=t.id;ST.custom=ST.custom.filter(x=>x.id!==t.id);ST.custom.unshift(t);await KV.set('customTpl',ST.custom);
-  const i=ST.refs.findIndex(x=>x.id===r.id);if(i>=0)ST.refs[i]=r;else ST.refs.unshift(r);await KV.set('refs',ST.refs);RF=null;closeModal();render();toast(`Đã học phong cách dựng "${r.name}" → tạo ${t.n}`)}}
+  const i=ST.refs.findIndex(x=>x.id===r.id);if(i>=0)ST.refs[i]=r;else ST.refs.unshift(r);await KV.set('refs',ST.refs);RF=null;await HK.quenMau(r.id);await Promise.resolve(HK.hocMau(r)).catch(()=>{});closeModal();render();toast(`Đã học phong cách dựng "${r.name}" → tạo ${t.n}`)}}
 
 /* ---------- kiểm tra an toàn (quy tắc cộng đồng & yếu tố giảm tương tác) ---------- */
 const BAD_TAGS=new Set(['#fyp','#foryou','#foryoupage','#fypシ','#xuhuong','#trending','#viral','#tiktok','#capcut','#xh','#xuhướng','#trend','#follow','#like','#likeforlike','#followforfollow','#f4f','#l4l','#tiktokvietnam']);
@@ -837,7 +847,7 @@ function genCaption(pr,ch,seed=0){const tp=T(pr.tpl||'talk-neon'),items=pr.items
  if(sp&&sp.tone==='Sang trọng')out=out.replace(/!+/g,'.');for(const w of sp&&sp.avoid||[])out=out.split(w).join('');if(sp&&sp.emoji===0)out=out.replace(EMO,'');if(mx===0)out=out.replace(/#[\p{L}\d_]+/gu,'');
  return autoFix(out,pl)}
 function prevCaps(chId){return ST.posts.filter(p=>p.ch.includes(chId)&&p.caps&&p.caps[chId]).map(p=>p.caps[chId])}
-function schedForm(pid,post,pre){pre=pre||{};const pr=P_(pid);if(!pr)return;if(!ST.channels.length){ST.soTab='ch';render();return toast('Liên kết tài khoản trước khi hẹn giờ')}
+function schedForm(pid,post,pre){pre=pre||{};const pr=P_(pid);if(!pr)return;if(!ST.channels.length){closeModal();go('caidat/taikhoan');return toast('Liên kết tài khoản trước khi hẹn giờ')}
  const d=new Date(post?post.at:pre.at&&pre.at>Date.now()?pre.at:Date.now()+3600e3);d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0);const loc=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
  const brP=ST.branches.find(b=>b.id===pr.branch)||null,brCh=brP?brP.channelIds.filter(i=>ST.channels.some(c=>c.id===i)):[];
  const preCh=(pre.ch||[]).filter(i=>ST.channels.some(c=>c.id===i));const sel=new Set(post?post.ch:preCh.length?preCh:brCh.length?brCh:ST.channels.map(c=>c.id)),caps=Object.assign({},post&&post.caps),seeds={};
@@ -960,16 +970,16 @@ function vReport(){const r=ST.reports.find(x=>x.id===ST.arg);if(!r)return'<div c
 /* ---------- Tích hợp ---------- */
 function vInteg(){const perm='Notification'in window?Notification.permission:'unsupported';
  return`<h1 class="t">Tích hợp</h1><p class="s">Kết nối Studio với app dựng video, Claude và thông báo trên máy.</p><div class="icard">
- <div><h3>${ic('video')} App dựng video <span class="badge">Đã kết nối</span></h3><p class="note">Dùng chung bộ nhớ trên máy (IndexedDB cùng địa chỉ web). Dự án AI dựng mở thẳng trong app; app tự lưu khi chỉnh; video xuất xong tự về mục Mạng xã hội.</p><div class="row"><a class="btn sm pri" href="${EDITOR}">Mở app dựng</a><span class="note">${ST.projects.length} dự án · ${ST.projects.filter(p=>p.status==='done').length} đã xuất</span></div></div>
+ <div><h3>${ic('video')} App dựng video <span class="badge">Đã kết nối</span></h3><p class="note">Dùng chung bộ nhớ trên máy (IndexedDB cùng địa chỉ web). Dự án AI dựng mở thẳng trong app; app tự lưu khi chỉnh; video xuất xong tự về mục Duyệt.</p><div class="row"><a class="btn sm pri" href="${EDITOR}">Mở app dựng</a><span class="note">${ST.projects.length} dự án · ${ST.projects.filter(p=>p.status==='done').length} đã xuất</span></div></div>
  <div><h3>${ic('spark')} Claude</h3><p class="note">Studio có sẵn lệnh để Claude làm phần cần duyệt web hoặc AI mạnh: đọc số liệu kênh đối thủ, viết caption sâu hơn, gợi ý kịch bản.</p><div class="row"><button class="btn sm ghost" data-act="cl-script">Copy lệnh viết kịch bản 30s</button><button class="btn sm ghost" data-act="cl-cap">Copy lệnh viết caption</button></div></div>
- <div><h3>${ic('bell')} Thông báo giờ đăng</h3><p class="note">Bật "Luôn chạy nền" ở thanh bên để nhận thông báo khi tới giờ đăng (cần để Studio mở trong một tab hoặc app trên màn hình chính).</p><div class="row"><span class="badge ${perm==='granted'?'':'y'}">${perm==='granted'?'Đã cho phép':perm==='denied'?'Đã chặn trong trình duyệt':perm==='unsupported'?'Trình duyệt không hỗ trợ':'Chưa cho phép'}</span>${perm==='default'?'<button class="btn sm pri" data-act="notif">Cho phép thông báo</button>':''}</div></div>
+ <div><h3>${ic('bell')} Thông báo giờ đăng</h3><p class="note">Bật "Luôn chạy nền" để nhận thông báo khi tới giờ đăng (cần để Studio mở trong một tab hoặc app trên màn hình chính).</p><label class="bgrun"><input type="checkbox" id="bgRun"><span class="tg"></span>Luôn chạy nền</label><div class="row"><span class="badge ${perm==='granted'?'':'y'}">${perm==='granted'?'Đã cho phép':perm==='denied'?'Đã chặn trong trình duyệt':perm==='unsupported'?'Trình duyệt không hỗ trợ':'Chưa cho phép'}</span>${perm==='default'?'<button class="btn sm pri" data-act="notif">Cho phép thông báo</button>':''}</div></div>
  <div><h3>${ic('dl')} Sao lưu dữ liệu</h3><p class="note">Xuất kênh, lịch đăng, báo cáo, thương hiệu, mẫu riêng ra file .json (không gồm video) để chuyển sang máy khác.</p><div class="row"><button class="btn sm ghost" data-act="bk-out">Xuất file sao lưu</button><button class="btn sm ghost" data-act="bk-in">Nhập file sao lưu</button></div></div>
- </div><div class="hint" style="margin-top:16px">Cài Studio lên iPhone: mở link bằng Safari → nút Chia sẻ → <b>Thêm vào Màn hình chính</b>.</div>`}
+ <div><h3>Bộ nhớ trên máy</h3><div class="disk"><div><span>Ổ đĩa</span><b id="diskTxt">…</b></div><i><u id="diskBar"></u></i></div></div></div>`}
 
 /* ---------- sự kiện ---------- */
 document.addEventListener('click',async e=>{const a=e.target.closest('[data-act],[data-go]');
- if(!a){const vi=e.target.closest('.vi[data-pid]');if(vi&&!e.target.closest('a,button'))location.href=EDITOR+'?p='+vi.dataset.pid;if(e.target.id==='modal'&&!$('#modal').dataset.job)closeModal();return}
- if(a.dataset.go){go(a.dataset.go);return}
+ if(!a){if(e.target.id==='modal'&&!$('#modal').dataset.job)closeModal();return}
+ if(a.dataset.go)return;
  const d=a.dataset,act=d.act;
  switch(act){
  case'side-open':$('#app').classList.add('open');break;case'side-close':$('#app').classList.remove('open');break;
@@ -978,7 +988,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'file-del':ST.files.splice(+d.i,1);render();break;
  case'mode':ST.mode=d.m;if(ST.mode==='short'&&ST.files.length>1)ST.files=ST.files.slice(0,1);render();break;
  case'ratio':ST.ratio=d.r;render();break;case'slen':ST.set.shortLen=+d.v;render();break;case'smax':ST.set.shortMax=+d.v;render();break;
- case'cat':ST.cat=d.c;render();break;
+ case'cat':ST.cat=d.c;ST.moMau=1;render();break;
  case'tpl':ST.tpl=d.id;ST.tplPicked=true;KV.set('tplSel',d.id);$$('.tc').forEach(t=>t.classList.toggle('on',t.dataset.id===d.id));break;
  case'ai-setup':if(!ST.files.length){toast('Thêm video quay thô trước');$('#fVid').click();break}go('setup');break;
  case'set':ST.set[d.k]=a.checked;render();break;case'lvl':ST.set.level=d.v;render();break;
@@ -987,10 +997,10 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'mu-del':{const m=ST.music[+d.i];if(m&&confirm('Xoá "'+m.name+'" khỏi kho nhạc?')){await IDB.del('blobs',m.blobId).catch(()=>{});ST.music.splice(+d.i,1);await KV.set('musicLib',ST.music);render()}break}
  case'tr-add':{const n=prompt('Tên bài nhạc trend (VD: Thiệp hồng – Trường Lê)');if(n&&n.trim()){const l=prompt('Link bài trên TikTok (không bắt buộc)')||'';const md=prompt('Hợp với: Sôi động / Vui tươi / Nhẹ nhàng / Sang trọng / Cảm xúc','Vui tươi')||'';ST.trend.unshift({name:n.trim(),link:/^https?:\/\//.test(l.trim())?l.trim():'',mood:MOODS.find(x=>x.toLowerCase()===md.trim().toLowerCase())||'',at:Date.now()});await KV.set('trendSongs',ST.trend);render()}break}
  case'tr-del':ST.trend.splice(+d.i,1);await KV.set('trendSongs',ST.trend);render();break;
- case'pl-f':ST.planF=d.v;render();break;case'pl-new':planCompose();break;
+ case'pl-f':ST.planF=d.v;render();break;case'pl-new':planCompose();break;case'pl-tuan':aiPlan();break;
  case'pl-del':ST.plan=ST.plan.filter(x=>x.id!==d.id);await KV.set('plan',ST.plan);render();toast('Đã xoá bài');break;case'pl-csv':planCsv();break;
  case'pl-ok':{const r=ST.plan.find(x=>x.id===d.id);if(r){r.status='ok';await KV.set('plan',ST.plan);render()}break}
- case'pl-okall':{let n=0;for(const r of ST.plan)if(r.status==='review'||r.status==='draft'){const b=ST.branches.find(x=>x.id===r.branch);if(!safety(r.caption,'facebook',{banned:b?b.banned:[]}).some(i=>i.sev==='high')){r.status='ok';n++}}await KV.set('plan',ST.plan);render();toast(`Đã duyệt ${n} bài`);break}
+ case'pl-okall':{let n=0;for(const r of planN())if(r.status==='review'||r.status==='draft'){const b=ST.branches.find(x=>x.id===r.branch);if(!safety(r.caption,'facebook',{banned:b?b.banned:[]}).some(i=>i.sev==='high')){r.status='ok';n++}}await KV.set('plan',ST.plan);render();toast(`Đã duyệt ${n} bài`);break}
  case'pl-edit':planCompose(ST.plan.find(x=>x.id===d.id));break;case'pl-sched':planPost(ST.plan.find(x=>x.id===d.id));break;case'tpl-auto':ST.tplPicked=false;render();break;
  case'br-pick':case'br-use':ST.branch=d.id;await KV.set('branchSel',d.id);render();toast('Đang dùng nhánh '+(curBranch()||{}).name);break;
  case'br-new':{const n=prompt('Tên nhánh mới');if(n&&n.trim()){const b={id:uidS('br'),name:n.trim(),desc:'',industry:'thoitrang',pron:'',audience:'',products:[],ctas:[],tags:[],banned:[],tpl:'',brandName:'',channelIds:[],styleIds:[],knowledge:[]};ST.branches.push(b);await saveBranches();go('branch/'+b.id)}break}
@@ -1007,7 +1017,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'job-hide':{const j=ST.jobs[$('#modal').dataset.job];if(j)j.hidden=true;delete $('#modal').dataset.job;closeModal();break}
  case'job-open':{const id=$('#modal').dataset.job;delete ST.jobs[id];location.href=EDITOR+'?p='+id;break}
  case'job-show':{const j=ST.jobs[a.dataset.job];if(j){j.hidden=false;showJobModal(j)}break}
- case'proj-del':{const id=a.closest('.vi').dataset.pid,p=P_(id);if(!p||!confirm(`Xoá "${p.name}"? Video gốc và bản xuất trong Studio sẽ bị xoá khỏi máy.`))break;for(const m of p.media||[])await IDB.del('blobs',m.blobId).catch(()=>{});if(p.outBlobId)await IDB.del('blobs',p.outBlobId).catch(()=>{});await IDB.del('projects',id);ST.posts=ST.posts.filter(x=>x.pid!==id);await KV.set('posts',ST.posts);await loadAll();render();break}
+ case'proj-del':{const id=d.pid,p=P_(id);if(!p||!confirm(`Xoá "${p.name}"? Video gốc và bản xuất trong Studio sẽ bị xoá khỏi máy.`))break;for(const m of p.media||[])await IDB.del('blobs',m.blobId).catch(()=>{});if(p.outBlobId)await IDB.del('blobs',p.outBlobId).catch(()=>{});await IDB.del('projects',id);ST.posts=ST.posts.filter(x=>x.pid!==id);await KV.set('posts',ST.posts);await loadAll();render();break}
  case'fxtab':ST.fxTab=d.v;render();break;case'bstyle':BR.sStyle=d.v;$$('[data-act=bstyle]').forEach(b=>b.classList.toggle('on',b===a));brandPv();break;
  case'brand-save':{BR.name=$('#bName').value.trim()||'Thương hiệu';const b=JSON.parse(JSON.stringify(BR));ST.brands=ST.brands.filter(x=>x.name!==b.name);ST.brands.unshift(b);ST.brand=b;await KV.set('brands',ST.brands);await KV.set('brand',b);toast('Đã lưu và đang dùng "'+b.name+'"');break}
  case'brand-use':{const b=ST.brands.find(x=>x.name===d.n);ST.brand=b;BR=JSON.parse(JSON.stringify(b));await KV.set('brand',b);render();break}
@@ -1019,7 +1029,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'ch-test':fbTest(ST.channels.find(c=>c.id===d.id));break;case'ch-login':chLogin(ST.channels.find(c=>c.id===d.id));break;
  case'st-add':styleForm();break;case'st-paste':pasteForm();break;case'st-more':ST.slotExtra=(ST.slotExtra||0)+10;render();break;case'st-edit':styleForm(ST.styles.find(x=>x.id===d.id));break;
  case'ref-add':refForm();break;case'ref-edit':refForm(ST.refs.find(x=>x.id===d.id));break;
- case'ref-del':{const r=ST.refs.find(x=>x.id===d.id);if(r&&confirm('Xoá mẫu "'+r.name+'" và mẫu dựng đã học từ nó?')){for(const f of r.files)await IDB.del('blobs',f.blobId).catch(()=>{});ST.refs=ST.refs.filter(x=>x!==r);ST.custom=ST.custom.filter(t=>t.id!==r.tplId);await KV.set('refs',ST.refs);await KV.set('customTpl',ST.custom);render()}break}case'st-del':ST.styles=ST.styles.filter(s=>s.id!==d.id);await KV.set('styles',ST.styles);render();break;
+ case'ref-del':{const r=ST.refs.find(x=>x.id===d.id);if(r&&confirm('Xoá mẫu "'+r.name+'" và mẫu dựng đã học từ nó?')){for(const f of r.files)await IDB.del('blobs',f.blobId).catch(()=>{});ST.refs=ST.refs.filter(x=>x!==r);await HK.quenMau(r.id);ST.custom=ST.custom.filter(t=>t.id!==r.tplId);await KV.set('refs',ST.refs);await KV.set('customTpl',ST.custom);render()}break}case'st-del':ST.styles=ST.styles.filter(s=>s.id!==d.id);await KV.set('styles',ST.styles);render();break;
  case'ch-del':if(confirm('Xoá kênh này?')){ST.channels=ST.channels.filter(c=>c.id!==d.id);await KV.set('channels',ST.channels);render()}break;
  case'sched':schedForm(d.pid);break;case'post-open':postOpen(d.id);break;case'dl':dlOut(d.pid);break;
  case'an-go':anForm();break;case'rp-del':ST.reports=ST.reports.filter(r=>r.id!==d.id);await KV.set('reports',ST.reports);render();break;
@@ -1031,21 +1041,20 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]
  case'bk-in':$('#fJson').click();break;
  }});
 $('#fVid').onchange=e=>{const f=[...e.target.files];if($('#fVid').dataset.mk){delete $('#fVid').dataset.mk;mkFile(f[0])}else addVideos(f,ST.mode==='short');e.target.value=''};
-$('#fTxt').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t=await f.text();if(/\d\d:\d\d:\d\d,\d+\s*-->/.test(t))t=t.replace(/^\d+\s*$/gm,'').replace(/.*-->.*\n/g,'').replace(/\n{2,}/g,'\n');ST.set.transcript=t.trim();toast('Đã thêm lời thoại cho phụ đề');e.target.value='';if(['setup','home'].includes(ST.view))render()};
+$('#fTxt').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t=await f.text();if(/\d\d:\d\d:\d\d,\d+\s*-->/.test(t))t=t.replace(/^\d+\s*$/gm,'').replace(/.*-->.*\n/g,'').replace(/\n{2,}/g,'\n');ST.set.transcript=t.trim();toast('Đã thêm lời thoại cho phụ đề');e.target.value='';if(['setup','video'].includes(ST.view))render()};
 $('#fJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());for(const k of['channels','posts','reports','brands','brand','customTpl','styles','branches','trendSongs','plan'])if(o[k]!==undefined)await KV.set(k,o[k]);await loadAll();render();toast('Đã nhập dữ liệu sao lưu')}catch(_){toast('File không hợp lệ')}e.target.value=''};
 $('#fLib').onchange=async e=>{await addLibFiles([...e.target.files]);e.target.value=''};
 $('#fRef').onchange=async e=>{if(!RF)return;for(const f of e.target.files){const v=f.type.startsWith('video');const info=v?await probeVideo(f):await probeImage(f);RF.newFiles.push({file:f,type:v?'video':'image',thumb:info.thumb,name:f.name.replace(/\.[^.]+$/,'')})}e.target.value='';RF.draw&&RF.draw()};
 $('#fMus').onchange=async e=>{await addMusicFiles([...e.target.files]);e.target.value=''};
 $('#fPack').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await importPack(JSON.parse(await f.text()),f.name);go('branch/'+b.id)}catch(_){toast('File gói nhánh không hợp lệ')}e.target.value=''};
 $('#fKnow').onchange=async e=>{const b=ST.branches.find(x=>x.id===$('#fKnow').dataset.b);if(!b)return;for(const f of e.target.files){let t=await f.text();if(/\.json$/i.test(f.name)){try{const o=JSON.parse(t);if(o&&(o.type===PACK||o.branch)){await importPack(o,f.name);continue}t=JSON.stringify(o,null,1)}catch(_){}}await addKnow(b,f.name,t)}e.target.value=''};
-$('#vSearch').oninput=e=>{ST.vq=e.target.value;renderSide()};
-$('#bgRun').onchange=async e=>{await KV.set('bgRun',e.target.checked);if(e.target.checked&&'Notification'in window&&Notification.permission==='default')await Notification.requestPermission();try{e.target.checked&&navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}};
+document.addEventListener('change',async e=>{if(e.target.id!=='bgRun')return;await KV.set('bgRun',e.target.checked);if(e.target.checked&&'Notification'in window&&Notification.permission==='default')await Notification.requestPermission();try{e.target.checked&&navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}});
 addEventListener('hashchange',route);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll().then(()=>{if(['social','integ'].includes(ST.view))render()})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAll().then(()=>{if(['home','dang','integ','duyet'].includes(ST.view)&&!document.querySelector('#modal.on')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))render()})});
 
 /* ---------- khởi động ---------- */
 paintIcons();
-(async()=>{await loadAll();$('#bgRun').checked=await KV.get('bgRun',false);route();checkDue();setInterval(checkDue,30000)})();
+addEventListener('DOMContentLoaded',async()=>{await loadAll();$('#brSel').onchange=async e=>{ST.branch=e.target.value;ST.vq='';await KV.set('branchSel',ST.branch);render()};route();checkDue();setInterval(checkDue,30000)});
 if('serviceWorker'in navigator&&/^https:|^http:\/\/localhost/.test(location.href))navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});
-window.__studio={aiPlan,pickMusic,addMusicFiles,smartBrief,pickTpl,learnBranch,importPack,startAuto,ST,IDB,KV,aiEdit,speechSegments,buildTexts,T,render,learnStyle,safety,autoFix,genCaption,schedForm,runPost};
+window.__studio={V,HK,go,toast,esc,copy,modal,closeModal,addVideos,planCompose,probeImage,saveBranches,soPlan,soStyle,aiPlan,pickMusic,addMusicFiles,smartBrief,pickTpl,learnBranch,importPack,startAuto,ST,IDB,KV,aiEdit,speechSegments,buildTexts,T,render,learnStyle,safety,autoFix,genCaption,schedForm,runPost};
 })();
