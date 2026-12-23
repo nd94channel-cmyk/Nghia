@@ -86,8 +86,8 @@ async function addVideos(files,replace){
  const isImg=f=>f.type.startsWith('image')||/\.(jpe?g|png|webp|heic)$/i.test(f.name);
  files=[...files].filter(f=>f.type.startsWith('video')||/\.(mp4|mov|m4v|webm)$/i.test(f.name)||(!replace&&isImg(f)));if(!files.length)return toast(replace?'Cắt clip ngắn cần 1 video':'Chọn video hoặc ảnh');
  if(replace)ST.files=[];
- for(const f of files){const info=isImg(f)?await probeImage(f):await probeVideo(f);ST.files.push({file:f,name:f.name,...info})}
- render()}
+ const hong=[];for(const f of files)try{const info=isImg(f)?await probeImage(f):await probeVideo(f);ST.files.push({file:f,name:f.name,...info})}catch(e){hong.push(f.name)}
+ render();if(hong.length)toast('Không đọc được: '+hong.join(', '))}
 
 /* ---------- AI edit (xử lý ngay trên máy) ---------- */
 async function speechSegments(blob,dur,level){
