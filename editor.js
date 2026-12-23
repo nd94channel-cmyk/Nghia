@@ -95,7 +95,7 @@ async function mkMedia(f,type,name,id){const url=URL.createObjectURL(f);let el;
 const ftype=f=>f.type.startsWith('video')?'video':f.type.startsWith('image')?'image':f.type.startsWith('audio')?'audio':/\.(mp4|mov|m4v|webm)$/i.test(f.name)?'video':null;
 async function storeBlob(m,f){try{await ensureProject();m.blobId='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await IDB.put('blobs',{id:m.blobId,blob:f})}catch(e){}}
 async function addFiles(files,as){const newImg=[];
- for(const f of files){let type=ftype(f);if(!type)continue;if(as==='music')type=type==='video'?'video':'audio';
+ for(let f of [...files]){try{f=await heicJpg(f)}catch(e){continue}let type=ftype(f);if(!type)continue;if(as==='music')type=type==='video'?'video':'audio';
   const m=await mkMedia(f,as==='music'&&type==='video'?'video':type,f.name);await storeBlob(m,f);commit();
   if(as==='music'||type==='audio')S.music.push({id:nid(),mid:m.id,start:S.main?clamp(S.t,0,Math.max(0,S.main-.5)):0,in:0,out:m.dur,vol:1});
   else if(as==='broll'){const d=m.type==='image'?3:Math.min(4,m.dur);S.items.push({id:nid(),kind:'broll',mid:m.id,in:0,start:S.t,dur:d,fit:'cover',vol:0});S.sel={k:'broll',id:S.items[S.items.length-1].id}}

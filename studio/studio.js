@@ -83,10 +83,10 @@ function probeVideo(file){return new Promise(res=>{const v=document.createElemen
  v.onseeked=()=>{try{const c=document.createElement('canvas'),k=160/Math.max(v.videoWidth,v.videoHeight||1);c.width=Math.round(v.videoWidth*k)||90;c.height=Math.round(v.videoHeight*k)||160;c.getContext('2d').drawImage(v,0,0,c.width,c.height);fin(c.toDataURL('image/jpeg',.7))}catch(e){fin('')}};
  v.onerror=()=>fin('');setTimeout(()=>fin(''),12000)})}
 async function addVideos(files,replace){
- const isImg=f=>f.type.startsWith('image')||/\.(jpe?g|png|webp|heic)$/i.test(f.name);
+ const isImg=f=>f.type.startsWith('image')||/\.(jpe?g|png|webp|hei[cf])$/i.test(f.name);
  files=[...files].filter(f=>f.type.startsWith('video')||/\.(mp4|mov|m4v|webm)$/i.test(f.name)||(!replace&&isImg(f)));if(!files.length)return toast(replace?'Cắt clip ngắn cần 1 video':'Chọn video hoặc ảnh');
  if(replace)ST.files=[];
- const hong=[];for(const f of files)try{const info=isImg(f)?await probeImage(f):await probeVideo(f);ST.files.push({file:f,name:f.name,...info})}catch(e){hong.push(f.name)}
+ const hong=[];for(let f of files)try{f=await heicJpg(f);const info=isImg(f)?await probeImage(f):await probeVideo(f);ST.files.push({file:f,name:f.name,...info})}catch(e){hong.push(f.name)}
  render();if(hong.length)toast('Không đọc được: '+hong.join(', '))}
 
 /* ---------- AI edit (xử lý ngay trên máy) ---------- */
@@ -517,7 +517,7 @@ function planCompose(r0,fresh){const br=curBranch(),isNew=!r0||!!fresh;const d=n
  $('#pOk').onclick=async()=>{read();if(!r.topic)return toast('Nhập chủ đề');if(!r.caption.trim()){r.caption=planCaption(r,bOf())}
   const i=ST.plan.findIndex(x=>x.id===r.id);if(i>=0)ST.plan[i]=r;else ST.plan.push(r);await KV.set('plan',ST.plan);closeModal();render();toast(isNew?'Đã lưu bài, duyệt ở mục Duyệt':'Đã lưu')}}
 let PC=null;
-async function addLibFiles(files){for(const f of files){const isV=f.type.startsWith('video'),info=isV?await probeVideo(f):await probeImage(f);const blobId=uidS('ml');await IDB.put('blobs',{id:blobId,blob:f});
+async function addLibFiles(files){for(let f of files){f=await heicJpg(f);const isV=f.type.startsWith('video'),info=isV?await probeVideo(f):await probeImage(f);const blobId=uidS('ml');await IDB.put('blobs',{id:blobId,blob:f});
   ST.media.unshift({id:blobId,blobId,name:f.name.replace(/\.[^.]+$/,''),type:isV?'video':'image',thumb:info.thumb,at:Date.now()});if(PC)PC.r.media.push({kind:'lib',id:blobId})}
  await KV.set('mediaLib',ST.media);if(PC){const o=PC;PC=null;planCompose(o.r,o.isNew)}else render();toast('Đã thêm vào kho media')}
 async function planPost(r){const md=mediaOf(r),pj=md.find(m=>m.kind==='project');
@@ -1044,7 +1044,7 @@ $('#fVid').onchange=e=>{const f=[...e.target.files];if($('#fVid').dataset.mk){de
 $('#fTxt').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t=await f.text();if(/\d\d:\d\d:\d\d,\d+\s*-->/.test(t))t=t.replace(/^\d+\s*$/gm,'').replace(/.*-->.*\n/g,'').replace(/\n{2,}/g,'\n');ST.set.transcript=t.trim();toast('Đã thêm lời thoại cho phụ đề');e.target.value='';if(['setup','video'].includes(ST.view))render()};
 $('#fJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());for(const k of['channels','posts','reports','brands','brand','customTpl','styles','branches','trendSongs','plan'])if(o[k]!==undefined)await KV.set(k,o[k]);await loadAll();render();toast('Đã nhập dữ liệu sao lưu')}catch(_){toast('File không hợp lệ')}e.target.value=''};
 $('#fLib').onchange=async e=>{await addLibFiles([...e.target.files]);e.target.value=''};
-$('#fRef').onchange=async e=>{if(!RF)return;for(const f of e.target.files){const v=f.type.startsWith('video');const info=v?await probeVideo(f):await probeImage(f);RF.newFiles.push({file:f,type:v?'video':'image',thumb:info.thumb,name:f.name.replace(/\.[^.]+$/,'')})}e.target.value='';RF.draw&&RF.draw()};
+$('#fRef').onchange=async e=>{if(!RF)return;for(let f of [...e.target.files]){f=await heicJpg(f);const v=f.type.startsWith('video');const info=v?await probeVideo(f):await probeImage(f);RF.newFiles.push({file:f,type:v?'video':'image',thumb:info.thumb,name:f.name.replace(/\.[^.]+$/,'')})}e.target.value='';RF.draw&&RF.draw()};
 $('#fMus').onchange=async e=>{await addMusicFiles([...e.target.files]);e.target.value=''};
 $('#fPack').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await importPack(JSON.parse(await f.text()),f.name);go('branch/'+b.id)}catch(_){toast('File gói nhánh không hợp lệ')}e.target.value=''};
 $('#fKnow').onchange=async e=>{const b=ST.branches.find(x=>x.id===$('#fKnow').dataset.b);if(!b)return;for(const f of e.target.files){let t=await f.text();if(/\.json$/i.test(f.name)){try{const o=JSON.parse(t);if(o&&(o.type===PACK||o.branch)){await importPack(o,f.name);continue}t=JSON.stringify(o,null,1)}catch(_){}}await addKnow(b,f.name,t)}e.target.value=''};
